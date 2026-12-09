@@ -18,6 +18,10 @@ The owner link adds `&o=…`. It unlocks the owner tools (restore a backup, eras
 1. Open the team link (or scan the QR code in **Settings → Team link**).
 2. Android Chrome: menu → **Add to Home screen**. iPhone Safari: Share → **Add to Home Screen**.
 
+## Updates reach every open page by themselves
+
+A page left open (a tab on the office computer, the app on a phone) asks the site which version is current: when it opens, when someone comes back to it, and every ten minutes (`version.json`). When a newer version is out, the page reloads itself at a moment that loses nothing: no form or job ticket open, nothing typed and not yet saved, no file on its way to Drive. Someone in the middle of work sees a small **New version ready · Update** bar instead. The version in use is shown at the bottom of the menu.
+
 ## Updating the data service
 
 Open the Google Sheet → Extensions → Apps Script, paste the new `Code.gs`, then **Deploy → Manage deployments → Edit → Version: New version → Deploy**. Editing the existing deployment keeps the same link.

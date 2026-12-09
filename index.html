@@ -641,6 +641,217 @@
   </style>
   <script>
 /*
+ * Factory OS: keeps an open page on the newest version.
+ * A page that stays open (a tab on the office computer, the app on a phone) asks the site which version is current.
+ * When a newer one is out, the page reloads itself at a moment that loses nothing: no form or job ticket open, nothing typed
+ * and not yet saved, no file on its way to Drive. Someone in the middle of work gets a small "New version" bar and decides.
+ * It stands in its own script and uses nothing of the app, so it still works when the app's own script fails:
+ * a faulty version can always be replaced by publishing a good one.
+ */
+(function () {
+  "use strict";
+  var MINE = "b8b808cdb4f4";
+  if (!/^[0-9a-f]{12}$/.test(MINE) || window.claude || window.__fosUpdate || !/^https?:$/.test(location.protocol)) return;
+  if (!document.querySelector('meta[name="fos-web"]')) return;
+  window.__FOS_BUILD = MINE;
+
+  var O = window.__FOS_UPD || {};
+  function num(v, d) { return typeof v === "number" && v >= 0 ? v : d; }
+  var FIRST = num(O.first, 20000),    // first question after opening: the saved copy may have opened on a slow connection
+      EVERY = num(O.every, 600000),   // while the page stays open and in view
+      GAP = num(O.gap, 30000),        // never ask more often than this
+      IDLE = num(O.idle, 45000),      // a page in view reloads only after this long without a touch
+      TICK = num(O.tick, 4000),       // how often a waiting update looks for a safe moment
+      SHOW = num(O.show, 8000),       // a waiting update shows its bar after this long
+      AGAIN = num(O.again, 600000),   // after a reload that did not bring the new version
+      RETRY = num(O.retry, 30000);    // after the site could not be reached at the moment of the reload
+
+  var KEY = "fos_upd";
+  var want = "", since = 0, lastAsk = 0, asking = false, going = false, forced = false, calc = false;
+  var arrived = Date.now(), lastTouch = 0, bar = null, barText = null, timer = null;
+
+  /* ---------- what this tab already tried: stops a reload from repeating when the site still hands out the old page ---------- */
+  function tried() { try { var v = JSON.parse(sessionStorage.getItem(KEY) || "null"); return v && typeof v === "object" ? v : null; } catch (e) { return null; } }
+  function note(v) { try { if (v) sessionStorage.setItem(KEY, JSON.stringify(v)); else sessionStorage.removeItem(KEY); return true; } catch (e) { return false; } }
+  var canGuard = (function () {
+    try { sessionStorage.setItem(KEY + "_p", "1"); var ok = sessionStorage.getItem(KEY + "_p") === "1"; sessionStorage.removeItem(KEY + "_p"); return ok; } catch (e) { return false; }
+  })();
+  var was = tried(), fresh = !!(was && was.to === MINE);
+  if (fresh) note(null);
+
+  /* ---------- words: the bar follows the language picked on My work ---------- */
+  var TXT = {
+    en: { ready: "New version ready", go: "Update", done: "Updated to the newest version", wait: "Saving a file first, then updating" },
+    te: { ready: "కొత్త వెర్షన్ వచ్చింది", go: "అప్‌డేట్ చేయండి", done: "కొత్త వెర్షన్‌కు అప్‌డేట్ అయింది", wait: "ఫైల్ సేవ్ అయ్యాక అప్‌డేట్ అవుతుంది" },
+    hi: { ready: "नया वर्शन आ गया है", go: "अपडेट करें", done: "नया वर्शन चालू हो गया", wait: "फ़ाइल सेव होने के बाद अपडेट होगा" }
+  };
+  function text(k) {
+    var l = "en";
+    try { l = localStorage.getItem("fos_lang") || "en"; } catch (e) { l = "en"; }
+    return (TXT[l] || TXT.en)[k] || TXT.en[k];
+  }
+
+  /* ---------- is this a moment that loses nothing? ---------- */
+  function touch(e) {
+    lastTouch = Date.now();
+    // The price calculator and the cut planner keep what is typed only while the page stays open.
+    if (e && (e.type === "input" || e.type === "change") && /^#\/?(nesting|estimator)\b/.test(location.hash)) calc = true;
+  }
+  ["pointerdown", "keydown", "touchstart", "input", "change", "wheel", "scroll"].forEach(function (n) {
+    window.addEventListener(n, touch, { capture: true, passive: true });
+  });
+  function held() {      // a file on its way to Drive, or another request the page is waiting for
+    var w = window.__FOS_WEB;
+    return !!(w && ((Number(w.calls) || 0) > 0 || (Number(w.hold) || 0) > 0));
+  }
+  function open() {      // a form, a job ticket or a picture is open
+    var m = document.getElementById("modal-root"), l = document.getElementById("pic-light");
+    return !!((m && !m.hidden) || (l && !l.hidden));
+  }
+  function typed() {     // something typed or picked on the screen that is not saved yet
+    var els = document.querySelectorAll("input, textarea, select");
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i], t = (el.type || "").toLowerCase();
+      if (el.disabled || el.readOnly || /^(hidden|file|button|submit|reset|image)$/.test(t)) continue;
+      if (t === "checkbox" || t === "radio") { if (el.checked !== el.defaultChecked) return true; continue; }
+      if (el.tagName === "SELECT") {
+        var def = 0;
+        for (var j = 0; j < el.options.length; j++) if (el.options[j].defaultSelected) { def = j; break; }
+        if (el.selectedIndex !== def && el.selectedIndex >= 0) return true;
+        continue;
+      }
+      if (el.value !== el.defaultValue) return true;
+    }
+    return false;
+  }
+  function safe() {
+    if (calc || held() || open() || typed()) return false;
+    if (document.hidden) return true;              // nobody is looking: the best moment
+    var a = document.activeElement;
+    if (a && a !== document.body && (a.isContentEditable || (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && !/^(button|submit|reset|checkbox|radio|file|range|color)$/i.test(a.type || "")))) return false;
+    return lastTouch <= arrived || Date.now() - lastTouch >= IDLE;   // just arrived and nothing touched yet, or left alone for a while
+  }
+
+  /* ---------- ask the site ---------- */
+  function read(ok, fail) {
+    var ctl = typeof AbortController === "function" ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 10000);
+    fetch("version.json?t=" + Date.now().toString(36), { cache: "no-store", credentials: "omit", signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (v) {
+        clearTimeout(t);
+        var b = v && typeof v.build === "string" ? v.build : "";
+        ok(/^[0-9a-f]{12}$/.test(b) ? b : "");
+      }, function () { clearTimeout(t); fail(); });
+  }
+  function ask(force) {
+    var now = Date.now();
+    if (asking || going || (force !== true && now - lastAsk < GAP)) return;
+    if (navigator.onLine === false) return;
+    lastAsk = now; asking = true;
+    read(function (b) {
+      asking = false;
+      if (!b) return;
+      if (b === MINE) { want = ""; forced = false; hide(); return; }
+      if (want !== b) { want = b; since = Date.now(); }
+      look();
+    }, function () { asking = false; });
+  }
+
+  /* ---------- take the new version at a safe moment ---------- */
+  function look() {
+    if (timer) { clearTimeout(timer); timer = null; }
+    if (!want || going) return;
+    var now = Date.now(), t = tried(), same = t && t.to === want ? t : null;
+    var may = canGuard && (!same || ((Number(same.n) || 0) < 3 && now - (Number(same.t) || 0) >= AGAIN));
+    if (navigator.onLine !== false && (forced ? !held() : (may && safe()))) { go(); return; }
+    if (document.hidden || open()) hide();
+    else if (forced || !may || now - since >= SHOW) show();
+    timer = setTimeout(look, TICK);
+  }
+  function go() {
+    if (going) return;
+    going = true;
+    // One last question: never reload into "no internet", and never for a version that was taken back.
+    read(function (b) {
+      if (b !== want) {
+        going = false; forced = false;
+        if (!b || b === MINE) { want = ""; hide(); return; }
+        want = b; since = Date.now(); look();
+        return;
+      }
+      // The question took a moment: if someone started working meanwhile, wait for the next safe moment.
+      if (!forced && !safe()) { going = false; look(); return; }
+      var t = tried(), n = t && t.to === want ? (Number(t.n) || 0) : 0;
+      if (!note({ to: want, n: n + 1, t: Date.now() }) && !forced) { going = false; return; }
+      setTimeout(function () { going = false; }, 15000);     // a reload that did not happen must not block the next try
+      location.reload();
+    }, function () { going = false; if (timer) clearTimeout(timer); timer = setTimeout(look, Math.max(TICK, RETRY)); });
+  }
+
+  /* ---------- the bar, the "updated" note and the version line ---------- */
+  function show() {
+    if (!document.body) return;
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.id = "fos-update"; bar.className = "no-print"; bar.setAttribute("role", "status");
+      bar.style.cssText = "position:fixed;left:12px;right:12px;top:calc(" + (window.innerWidth >= 1024 ? 10 : 70) + "px + env(safe-area-inset-top,0px));margin:0 auto;width:-moz-fit-content;width:fit-content;z-index:78;display:flex;" +
+        "align-items:center;gap:12px;max-width:calc(100vw - 24px);box-sizing:border-box;padding:6px 6px 6px 16px;border-radius:999px;background:#F4F4F5;color:#0B0B0E;font-family:inherit;font-size:14px;" +
+        "font-weight:700;line-height:1.25;box-shadow:0 10px 30px rgba(0,0,0,.55);";
+      barText = document.createElement("span");
+      var b = document.createElement("button");
+      b.type = "button"; b.id = "fos-update-go"; b.textContent = text("go");
+      b.style.cssText = "flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#D03E48;color:#fff;font:inherit;cursor:pointer;";
+      b.addEventListener("click", function () { forced = true; look(); });
+      bar.appendChild(barText); bar.appendChild(b);
+      document.body.appendChild(bar);
+    }
+    if (barText) barText.textContent = forced && held() ? text("wait") : text("ready");
+  }
+  function hide() { if (bar && bar.parentNode) bar.parentNode.removeChild(bar); bar = null; barText = null; }
+  function say(msg) {
+    var root = document.getElementById("toast-root");
+    if (!root) return;
+    var el = document.createElement("div");
+    el.className = "toast ok"; el.textContent = msg;
+    root.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 5000);
+  }
+  function mount() {
+    var f = document.querySelector(".sidebar-footer");
+    if (f && !document.getElementById("fos-version")) {
+      var v = document.createElement("div");
+      v.id = "fos-version"; v.textContent = "Version " + MINE.slice(0, 6).toUpperCase();
+      v.style.cssText = "font-size:10px;font-weight:600;letter-spacing:.06em;color:var(--text-muted,#8A8A93);opacity:.8;";
+      f.appendChild(v);
+    }
+    if (fresh) say(text("done"));
+    look();
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
+
+  /* ---------- when to ask ---------- */
+  setTimeout(function () { ask(); }, FIRST);
+  setInterval(function () { if (!document.hidden) ask(); }, EVERY);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) { look(); return; }       // out of view: a waiting update can go now
+    arrived = Date.now(); ask(); look();            // back in view: take it before work starts
+  });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) { arrived = Date.now(); ask(true); } });
+  window.addEventListener("online", function () { ask(); look(); });
+  window.addEventListener("focus", function () { ask(); });
+  // Another tab opened the newer version: its files are now on this device, so ask at once.
+  try { if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("controllerchange", function () { ask(true); }); } catch (e) { /* no offline copy here */ }
+
+  window.__fosUpdate = {
+    build: MINE,
+    ask: function () { ask(true); },
+    state: function () { return { build: MINE, want: want, safe: safe(), typed: typed(), open: open(), held: held(), calc: calc, bar: !!bar, guard: canGuard, tried: tried() }; }
+  };
+})();
+  </script>
+  <script>
+/*
  * Artwork size reader for Factory OS. Plain JavaScript, used in two places: the website (files picked on a phone or PC)
  * and the data service script (Drive links). It reads only the size of each artwork:
  *   PDF  : every page's TrimBox (else MediaBox), inherited boxes, UserUnit and Rotate, also in compressed object streams
@@ -1504,14 +1715,19 @@ length_base[28] = 258;
     },
   });
   // One-off requests for artwork files: reading Drive links and saving uploads.
+  // calls: requests under way. hold: a batch of files on its way to Drive. While either is above zero the page does not reload itself for a new version.
+  W.calls = 0; W.hold = 0;
   W.call = function (req, ms) {
     if (!ENDPOINT || stopped) return Promise.reject(new Error("not joined"));
     if (useCode) req.c = code;
     if (owner) req.o = owner;
+    W.calls++;
+    var over = function () { W.calls = Math.max(0, W.calls - 1); };
     return send(req, ms || 120000).then(function (res) {
+      over();
       if (res.code === "bad_code") { badCode(); throw new Error("bad code"); }
       return res;
-    });
+    }, function (e) { over(); throw e; });
   };
 
   window.claude = Object.freeze({
@@ -4638,15 +4854,18 @@ length_base[28] = 258;
         if (!local.length) return;
         toast(`Saving ${local.length} file${local.length > 1 ? "s" : ""} to Drive…`);
         let saved = 0;
-        for (const { it, k } of local) {
-          let res = null;
-          try { res = await WEB.call({ a: "upload", name: it.name, client: (artJob(jobId) || {}).client || "", data: await toBase64(it.local), thumb: picOk(it.thumb) ? it.thumb.split(",")[1] : undefined }, 300000); } catch (_) {}
-          const j = artJob(jobId), f = j && Array.isArray(j.files) ? j.files.find((x) => x.k === k) : null;
-          if (!f) continue;
-          if (res && res.ok) { f.url = res.file.url; f.id = res.file.id; saved++; picKeep(res.file.id, it.thumb); }
-          else f.note = (f.note ? f.note + " · " : "") + "not saved to Drive: " + (res && res.message ? res.message : "no internet");
-          persist(true);
-        }
+        WEB.hold = (Number(WEB.hold) || 0) + 1;     // the page does not reload itself for a new version until these files are in Drive
+        try {
+          for (const { it, k } of local) {
+            let res = null;
+            try { res = await WEB.call({ a: "upload", name: it.name, client: (artJob(jobId) || {}).client || "", data: await toBase64(it.local), thumb: picOk(it.thumb) ? it.thumb.split(",")[1] : undefined }, 300000); } catch (_) {}
+            const j = artJob(jobId), f = j && Array.isArray(j.files) ? j.files.find((x) => x.k === k) : null;
+            if (!f) continue;
+            if (res && res.ok) { f.url = res.file.url; f.id = res.file.id; saved++; picKeep(res.file.id, it.thumb); }
+            else f.note = (f.note ? f.note + " · " : "") + "not saved to Drive: " + (res && res.message ? res.message : "no internet");
+            persist(true);
+          }
+        } finally { WEB.hold = Math.max(0, (Number(WEB.hold) || 1) - 1); }
         toast(saved === local.length ? `${saved} file${saved > 1 ? "s" : ""} saved in Drive` : `${local.length - saved} file${local.length - saved > 1 ? "s" : ""} not saved to Drive`, saved === local.length ? "ok" : "error");
         render();
       }
