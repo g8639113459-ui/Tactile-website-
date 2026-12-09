@@ -189,6 +189,10 @@
     .pic-mini .pic-more { right: 2px; bottom: 2px; padding: 0 5px; font-size: 10px; }
     .job-card > .pic-card { margin-bottom: 8px; }
     .art-thumb { display: block; max-width: 100%; max-height: 130px; border-radius: 8px; background: #fff; object-fit: contain; align-self: flex-start; }
+    .art-nopic { padding: 9px 12px; border: 1px dashed var(--border-strong); border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--text-muted); align-self: flex-start; }
+    .art-pick { position: relative; display: flex; width: 100%; min-height: 48px; margin-top: 8px; justify-content: center; align-items: center; cursor: pointer; }
+    .art-pick:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .art-pick:focus-within:not(:has(input:focus-visible)) { outline: none; }
     .v2-table .pic-mini { margin-bottom: 4px; }
     .pic-light { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.93); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
     .pic-light[hidden] { display: none; }
@@ -650,7 +654,7 @@
  */
 (function () {
   "use strict";
-  var MINE = "b8b808cdb4f4";
+  var MINE = "1a45662a9021";
   if (!/^[0-9a-f]{12}$/.test(MINE) || window.claude || window.__fosUpdate || !/^https?:$/.test(location.protocol)) return;
   if (!document.querySelector('meta[name="fos-web"]')) return;
   window.__FOS_BUILD = MINE;
@@ -4772,7 +4776,7 @@ length_base[28] = 258;
         box.innerHTML = items.length ? `<div class="art-table">${items.map((it, i) => {
           const one = (it.pages || []).length <= 1, p = (it.pages || [])[0] || { w: "", h: "" };
           return `<div class="art-item" data-i="${i}">
-            ${picOk(it.thumb) ? `<img class="art-thumb" src="${it.thumb}" alt="Artwork: ${esc(it.name)}" />` : ""}
+            ${picOk(it.thumb) ? `<img class="art-thumb" src="${it.thumb}" alt="Artwork: ${esc(it.name)}" />` : it.local && /\.pdf$/i.test(it.name || "") ? `<div class="art-nopic">PDF · its picture shows once the file is saved in Drive</div>` : ""}
             <div class="art-name"><strong>${esc(it.name)}</strong><span class="kpi-meta">${esc(it.status || (it.local ? "from this device" : "from Drive"))}${it.note ? " · " + esc(it.note) : ""}</span></div>
             <div class="art-edit">
               ${one ? `<label>W mm<input class="input art-w" type="number" min="0" step="any" inputmode="decimal" value="${esc(p.w)}" /></label><label>H mm<input class="input art-h" type="number" min="0" step="any" inputmode="decimal" value="${esc(p.h)}" /></label>` : `<span class="kpi-meta">${it.pages.length} pages: ${esc(it.pages.slice(0, 3).map((q) => `${q.w}×${q.h}`).join(", "))}${it.pages.length > 3 ? "…" : ""} mm</span>`}
@@ -4813,7 +4817,9 @@ length_base[28] = 258;
 
       const ART_PICK = (label) => `<div class="field"><label for="art-link">${label}</label>
             <div style="display:flex;gap:8px;"><input id="art-link" class="input" type="text" inputmode="url" placeholder="Paste a Google Drive link (file or folder)" autocomplete="off" /><button type="button" class="btn btn-secondary" data-action="art-read-link">Read</button></div>
-            <input id="art-files" class="input" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="margin-top:8px;" aria-label="Pick artwork files" /></div>`;
+            <label class="btn btn-secondary art-pick"><input id="art-files" class="sr-only" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" aria-label="Choose PDF, JPEG or PNG files from this device" /><span aria-hidden="true">+ Choose files from this device</span></label></div>`;
+      // What was just added comes into view, so the person sees the file and its picture arrive.
+      const artShowLast = () => { const b = document.getElementById("art-list"), last = b && b.querySelector(".art-item:last-child"); if (last && last.scrollIntoView) last.scrollIntoView({ block: "nearest" }); };
       const artWire = () => {
         const fi = document.getElementById("art-files"), li = document.getElementById("art-link");
         if (fi) fi.addEventListener("change", (e) => { artReadLocal(Array.from(e.target.files || [])); e.target.value = ""; });
@@ -4891,7 +4897,7 @@ length_base[28] = 258;
           it.status = "from this device";
           if (!it.bad) it.thumb = (await picMake(f)) || "";
           if (it.bad) artState.items.splice(artState.items.indexOf(it), 1), toast(`${f.name}: only PDF, JPEG and PNG files`, "error");
-          artList();
+          artList(); artShowLast();
         }
       }
       async function artReadLink() {
@@ -4910,7 +4916,7 @@ length_base[28] = 258;
           });
           if (res.more) toast("Only the first 60 files in the folder were read", "error");
           if (el) el.value = "";
-          artList();
+          artList(); artShowLast();
         } catch (_) { toast("Needs internet to read a Drive link", "error"); }
         finally { if (btn) { btn.disabled = false; btn.textContent = "Read"; } }
       }
