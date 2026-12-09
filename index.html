@@ -5275,6 +5275,7 @@ length_base[28] = 258;
       // Each line: English, Telugu, Hindi. Stage names (Print, Finish…) stay as printed on the job tickets.
       const STR = {
         welcome: ["Welcome", "స్వాగతం", "स्वागत है"],
+        welcomeHint: ["Tap your name once. After that, this phone opens straight to your jobs.", "ఒకసారి మీ పేరు నొక్కండి. ఆ తర్వాత ఈ ఫోన్‌లో నేరుగా మీ జాబ్‌లు తెరుచుకుంటాయి.", "एक बार अपना नाम चुनें। इसके बाद यह फ़ोन सीधे आपके जॉब खोलेगा।"],
         hi: ["Hi {name}", "నమస్తే {name}", "नमस्ते {name}"],
         tapName: ["Tap your name", "మీ పేరు నొక్కండి", "अपना नाम चुनें"],
         typeName: ["Or type your name", "లేదా మీ పేరు టైప్ చేయండి", "या अपना नाम लिखें"],
@@ -5376,6 +5377,7 @@ length_base[28] = 258;
         if (step === "name") {
           const names = knownPeople().map(realName).filter(Boolean).slice(0, 12);
           return `${wrap}<h1 class="page-title">${esc(T("welcome"))}</h1>
+            <p class="kpi-meta" style="margin:0;font-size:14px;line-height:1.5;">${esc(T("welcomeHint"))}</p>
             ${names.length ? `<p class="v2-setup-q">${esc(T("tapName"))}</p><div class="v2-tiles">${names.map((n) => `<button type="button" class="v2-tile" data-action="v2-setup-name" data-name="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}
             <form id="v2-setup-form" class="v2-find"><label class="sr-only" for="v2-setup-name">${esc(T("typeName"))}</label><input id="v2-setup-name" class="input" maxlength="40" autocomplete="off" placeholder="${esc(T("typeName"))}" /><button type="submit" class="btn btn-primary">${esc(T("start"))}</button></form>
           </div></div>`;
