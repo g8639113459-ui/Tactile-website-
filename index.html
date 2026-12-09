@@ -77,10 +77,12 @@
     .brand-wordmark { font-weight: 800; font-size: 14px; letter-spacing: 0.16em; line-height: 1; }
     .brand-sub { margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--text-muted); line-height: 1; }
     .nav-badge[hidden] { display: none; }
-    .nav-more > summary { cursor: pointer; list-style: none; user-select: none; }
-    .nav-more > summary::-webkit-details-marker { display: none; }
-    .nav-more > summary::after { content: " +"; }
-    .nav-more[open] > summary::after { content: " −"; }
+    .section-tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); max-width: 100%; overflow-x: auto; }
+    .section-tab { padding: 9px 16px; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--text-muted); white-space: nowrap; text-decoration: none; }
+    .section-tab.active { background: var(--accent); color: #fff; }
+    .scan-next { display: flex; flex-direction: column; gap: 8px; margin: 0 0 14px; }
+    .scan-next-btn { min-height: 64px; font-size: 18px; }
+    .scan-done { padding: 14px; border-radius: 10px; background: rgba(34,197,94,0.12); font-weight: 700; }
     .brand-logo { display: block; height: 34px; width: auto; }
     .brand-logo-lg { height: 58px; }
     .brand-block { flex-direction: column; align-items: flex-start; gap: 6px; }
@@ -457,7 +459,7 @@
     if (url.search !== was) { try { history.replaceState(history.state, "", url.pathname + url.search + url.hash); } catch (e) { /* ignore */ } }
   }
 
-  var W = window.__FOS_WEB = { team: !!key, owner: !!(owner && get(K_OWNER_OK) === "1"), offline: false, reason: "", link: "", onNet: null, onOwner: null, qr: qrSvg };
+  var W = window.__FOS_WEB = { team: !!key, owner: !!(owner && get(K_OWNER_OK) === "1"), offline: false, reason: "", link: "", onNet: null, onOwner: null, qr: qrSvg, qrCode: qrCode };
   if (key && url) { var lu = new URL(url.pathname, location.origin); lu.searchParams.set("k", key); W.link = lu.toString(); }
 
   /* ---------- Shared data: the device's copy of the team's data, kept in step with the data service ---------- */
@@ -702,7 +704,10 @@
 
   /* ---------- QR code of the team link, drawn on demand ---------- */
   var qrLoad = null;
-  function qrSvg(text) {
+  function qrCode(text, level) {
+    return loadQr().then(function () { var q = window.qrcode(0, level || "M"); q.addData(text); q.make(); return q; });
+  }
+  function loadQr() {
     if (!qrLoad) qrLoad = new Promise(function (resolve, reject) {
       var s = document.createElement("script");
       s.src = "qr.js";
@@ -710,12 +715,10 @@
       s.onerror = function () { qrLoad = null; reject(new Error("QR code could not load")); };
       document.head.appendChild(s);
     });
-    return qrLoad.then(function () {
-      var q = window.qrcode(0, "M");
-      q.addData(text);
-      q.make();
-      return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true, alt: "QR code of the team link" });
-    });
+    return qrLoad;
+  }
+  function qrSvg(text) {
+    return qrCode(text).then(function (q) { return q.createSvgTag({ cellSize: 4, margin: 16, scalable: true, alt: "QR code of the team link" }); });
   }
 
   /* ---------- Opens fast and keeps working without internet ---------- */
@@ -2927,11 +2930,16 @@
       });
       return lines;
     }
+    const PRINT_LOGO = new Image();
+    PRINT_LOGO.src = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNzExOSA3NTk0Ij48Zz48cGF0aCBmaWxsPSIjQ0UzRTQ3IiBkPSJNMTI5NCA0MzA1YzAsNjMgMjIsMTE3IDY2LDE2MSA0NCw0MyA5OCw2NCAxNjEsNjQgNjIsMCAxMTQsLTIxIDE1OSwtNjQgNDQsLTQ0IDY2LC05OCA2NiwtMTYxbDAgLTI3MDIgMTA2OSAwYzYzLDAgMTE2LC0yMiAxNTgsLTY2IDQ0LC00MiA2NiwtOTUgNjYsLTE1OSAwLC02MSAtMjIsLTExNCAtNjYsLTE1OCAtNDMsLTQzIC05NSwtNjQgLTE1OCwtNjRsLTEyNzUgMGMtNiwtMiAtMTMsLTIgLTE5LC0yIC02LDAgLTEzLDEgLTIxLDJsLTEyNzUgMGMtNjIsMCAtMTE0LDIxIC0xNTksNjQgLTQ0LDQ0IC02Niw5NyAtNjYsMTU4IDAsNjMgMjIsMTE2IDY2LDE1OSA0NCw0NCA5Nyw2NiAxNTksNjZsMTA2OSAwIDAgMjcwMnoiLz48cGF0aCBmaWxsPSIjQ0UzRTQ3IiBkPSJNNzcwMCAyNTQwYzE3NSwtMTc1IDM4NywtMjYzIDYzNiwtMjYzIDEyNSwwIDI0MywyNCAzNTUsNzNsOSAyYzExMCw0OSAyMDcsMTE3IDI4OSwyMDMgNDMsNDYgOTUsNjkgMTU5LDcxIDYyLDIgMTE0LC0xOSAxNTksLTYyIDQ2LC00MyA2OSwtOTUgNzEsLTE1OSAxLC02MSAtMTksLTExNSAtNjIsLTE2MSAtMTI1LC0xMzEgLTI3MCwtMjMzIC00MzUsLTMwNWwtMTIgLTVjLTE2OSwtNzMgLTM0NiwtMTA5IC01MzIsLTEwOSAtMzcyLDAgLTY5MSwxMzIgLTk1NiwzOTUgLTI2MywyNjMgLTM5NSw1ODIgLTM5NSw5NTYgMCwxMTAgMTIsMjE2IDM1LDMxNyAxNTMsNCAzMTQsMTMgNDgwLDI2IC00NCwtMTA2IC02NiwtMjIwIC02NiwtMzQzIDAsLTI0OSA4OCwtNDYyIDI2NSwtNjM5eiIvPjxwYXRoIGZpbGw9IiNDRTNFNDciIGQ9Ik03MDk0IDM3MTljNjYsMTUwIDE2MSwyODggMjg2LDQxNCAyNjUsMjY1IDU4NCwzOTggOTU2LDM5OCAxODYsMCAzNjQsLTM3IDUzMiwtMTExIDE3MCwtNzIgMzE5LC0xNzYgNDQ3LC0zMTAgNDMsLTQ2IDYzLC05OSA2MSwtMTYxIC0xLC02MSAtMjUsLTExMyAtNzEsLTE1NiAtNDQsLTQ0IC05NywtNjUgLTE1OCwtNjQgLTYzLDIgLTExNiwyNSAtMTU5LDcxIC04NSw5MCAtMTg1LDE1OSAtMjk4LDIwOCAtMTEyLDQ3IC0yMzAsNzEgLTM1NSw3MSAtMjQ5LDAgLTQ2MSwtODggLTYzNiwtMjYzIC00MiwtNDIgLTc4LC04NiAtMTEwLC0xMzEgLTcwLDIgLTE0Niw2IC0yMzQsMTIgLTk1LDcgLTE4MSwxNCAtMjYyLDIyeiIvPjxwYXRoIGZpbGw9IiNDRTNFNDciIGQ9Ik0xMTgwMyAzNjczYy01NCwtMzIgLTExMCwtNDAgLTE3MCwtMjYgLTYwLDE0IC0xMDYsNDcgLTE0MCw5OSAtNjUsMTA0IC0xNTEsMTg2IC0yNTgsMjQ2IC0xMDQsNTggLTIxOCw4OCAtMzQxLDg4IC0xOTQsMCAtMzYwLC02OSAtNDk5LC0yMDggLTEzNywtMTM3IC0yMDYsLTMwMyAtMjA2LC00OTdsMCAtMTA5OCAxNDAzIDBjNjMsMCAxMTYsLTIyIDE1OSwtNjYgNDQsLTQ0IDY2LC05NyA2NiwtMTU5IDAsLTYzIC0yMiwtMTE3IC02NiwtMTYxIC00MywtNDQgLTk1LC02NiAtMTU5LC02NmwtMTQwMyAwIDAgLTQ0OWMwLC02MSAtMjIsLTExNCAtNjYsLTE1OSAtNDQsLTQ0IC05NywtNjYgLTE1OSwtNjYgLTYyLDAgLTExNCwyMiAtMTU5LDY2IC00NCw0NCAtNjYsOTcgLTY2LDE1OWwwIDE5OTljMCwzMjAgMTEzLDU5MiAzMzgsODE2IDIyNiwyMjYgNDk4LDMzOCA4MTYsMzM4IDE5OSwwIDM4NiwtNDkgNTYxLC0xNDcgMTc1LC05NiAzMTUsLTIzMCA0MTksLTQwMCAzMywtNTIgNDMsLTEwOCAyOCwtMTY4IC0xNCwtNjIgLTQ3LC0xMDkgLTk5LC0xNDJ6Ii8+PHBhdGggZmlsbD0iI0NFM0U0NyIgZD0iTTEyNTU3IDE4MjhjLTYyLDAgLTExNCwyMSAtMTU5LDY0IC00NCw0NCAtNjYsOTggLTY2LDE2MWwwIDIyNTBjMCw2MyAyMiwxMTcgNjYsMTYxIDQ0LDQ0IDk3LDY2IDE1OSw2NiA2MywwIDExNiwtMjIgMTU5LC02NiA0NCwtNDQgNjYsLTk4IDY2LC0xNjFsMCAtMjI1MGMwLC02MyAtMjIsLTExNyAtNjYsLTE2MSAtNDMsLTQzIC05NSwtNjQgLTE1OSwtNjR6Ii8+PHBhdGggZmlsbD0iI0NFM0U0NyIgZD0iTTEyNTYwIDExNTFjLTYzLDAgLTExNiwyMiAtMTYwLDY2IC00Myw0NCAtNjUsOTggLTY1LDE2MSAwLDYzIDIyLDExNyA2NSwxNjEgNDMsNDQgOTcsNjYgMTYwLDY2IDYyLDAgMTE0LC0yMiAxNTksLTY2IDQ0LC00NCA2NiwtOTggNjYsLTE2MSAwLC02MyAtMjIsLTExNyAtNjYsLTE2MSAtNDQsLTQ0IC05NywtNjYgLTE1OSwtNjZ6Ii8+PHBhdGggZmlsbD0iI0NFM0U0NyIgZD0iTTEzNzE5IDExNTFjLTYyLDAgLTExNCwyMiAtMTU5LDY2IC00NCw0NCAtNjYsOTcgLTY2LDE1OWwwIDI5MjdjMCw2MyAyMiwxMTcgNjYsMTYxIDQ0LDQ0IDk3LDY2IDE1OSw2NiA2MywwIDExNiwtMjIgMTU5LC02NiA0NCwtNDQgNjYsLTk4IDY2LC0xNjFsMCAtMjkyN2MwLC02MSAtMjIsLTExNCAtNjYsLTE1OSAtNDMsLTQ0IC05NSwtNjYgLTE1OSwtNjZ6Ii8+PHBhdGggZmlsbD0iI0NFM0U0NyIgZD0iTTE0ODk1IDI5NTJjNDEsLTE1OCAxMjAsLTI5NSAyMzcsLTQxMiAxNzUsLTE3NSAzODcsLTI2MyA2MzYsLTI2MyAyNDksMCA0NjEsODcgNjM2LDI2MyAxMTcsMTE3IDE5NiwyNTQgMjM3LDQxMmwtMTc0NiAwem0xODI5IC03MjljLTI2MywtMjYzIC01ODIsLTM5NSAtOTU2LC0zOTUgLTM3MiwwIC02OTEsMTMyIC05NTYsMzk1IC0yNjMsMjYzIC0zOTUsNTgyIC0zOTUsOTU2IDAsMzcyIDEzMiw2OTAgMzk1LDk1NCAyNjUsMjY1IDU5MSwzOTcgOTgwLDM5NyAxODgsMCAzNjMsLTI3IDUyOCwtODEgMTY0LC01NCAzMTUsLTEzMCA0NTIsLTIyOSA0NywtMzkgNzQsLTkwIDgwLC0xNTIgNSwtNjMgLTEzLC0xMTggLTUyLC0xNjYgLTM5LC00NyAtOTAsLTc0IC0xNTEsLTgwIC02MSwtNiAtMTE3LDEwIC0xNjYsNTAgLTk4LDY4IC0yMDMsMTE5IC0zMTUsMTU0IC0xMTIsMzUgLTIzNyw1MiAtMzc2LDUyIC0yNjUsMCAtNDg1LC04OCAtNjYwLC0yNjMgLTExNywtMTE3IC0xOTYsLTI1NCAtMjM3LC00MTJsMTk5OSAwYzYyLDAgMTE0LC0yMiAxNTksLTY2IDQ0LC00NCA2NiwtOTcgNjYsLTE1OSAwLC0zNzQgLTEzMiwtNjkyIC0zOTUsLTk1NnoiLz48cGF0aCBmaWxsPSIjQ0UzRTQ3IiBkPSJNNzg1MCAzNjE1bDAgMTBjLTE2LDExIC0zNSwxMSAtNTMsMTAgLTc5LC0zIC0xNTksLTIgLTIzOCwwIC02OSwyIC0xMzgsNyAtMjA2LDExIC05Myw3IC0xODYsMTUgLTI3OCwyNCAtNzIsNiAtMTQzLDE0IC0yMTQsMjMgLTIwMCwyNSAtNDAwLDU1IC01OTgsOTUgLTE3OSwzNiAtMzU2LDgzIC01MzIsMTMyIC0xOTAsNTIgLTM3OCwxMTUgLTU2MSwxODcgLTI1NywxMDEgLTUwNywyMTUgLTc0OSwzNDggLTE5MCwxMDMgLTM3NSwyMTQgLTU1NSwzMzUgLTIxNSwxNDUgLTQyNSwyOTggLTYzMCw0NTcgLTE4NSwxNDMgLTM2MSwyOTcgLTUzMSw0NTcgLTEwOSwxMDMgLTIxNiwyMDkgLTMyMiwzMTYgLTEyOSwxMzAgLTI1NCwyNjQgLTM3OSwzOTkgLTk3LDEwNCAtMTkzLDIwOSAtMjg2LDMxNyAtMTQ4LDE3MSAtMzAwLDM0MCAtNDQ2LDUxNCAtOTAsMTA3IC0xODEsMjEzIC0yNjksMzIyIC03LDkgLTE4LDE0IC0yNywyMSAtMiwtMTQgMywtMjUgOSwtMzggNzYsLTE1OSAxNTMsLTMxOCAyMjksLTQ3OCAxNDEsLTMwMCAyODIsLTYwMCA0MjQsLTkwMCA4MCwtMTY4IDE2MCwtMzM3IDIzOSwtNTA2IDExMywtMjQwIDIyNSwtNDgxIDMzOSwtNzIxIDgzLC0xNzYgMTY3LC0zNTIgMjUwLC01MjggMTEwLC0yMzMgMjE5LC00NjYgMzI4LC02OTkgODMsLTE3OCAxNjgsLTM1NCAyNTIsLTUzMiAxMTMsLTIzOSAyMjQsLTQ3OCAzMzcsLTcxNyAxMTEsLTIzNCAyMjIsLTQ2OCAzMzIsLTcwMiAxMTAsLTIzMyAyMTksLTQ2NiAzMjgsLTY5OSA4NSwtMTgxIDE3MCwtMzYxIDI1NSwtNTQyIDg0LC0xNzcgMTY4LC0zNTUgMjUyLC01MzJsMTQyIDBjMTI4LDM4IDIzNywxMDYgMzI1LDIwOCA0OSw1NiA5NCwxMTYgMTI5LDE4MiA5NSwxODEgMTg0LDM2NiAyNzksNTQ4IDE1NiwyOTcgMzA2LDU5OCA0NTksODk2IDE0MywyNzggMjg3LDU1NSA0MjcsODM0IDYsMTMgMTQsMjYgMjUsNDMgLTIxLDAgLTM5LDEgLTU3LDAgLTE3NSwtNyAtMzUwLDE0IC01MjYsMTEgLTMyLDAgLTQ2LC0xMCAtNTksLTM4IC05NiwtMTk2IC0xOTAsLTM5MyAtMjkzLC01ODYgLTExNiwtMjE4IC0yMTgsLTQ0MiAtMzM1LC02NTkgLTEwMywtMTkyIC0xOTQsLTM5MSAtMjk3LC01ODMgLTcyMSwxNDI4IC0xNDQxLDI4NTcgLTIxNjgsNDI5NyAyNDMsLTE4NCA0ODIsLTM0NSA3MzAsLTQ5NCAyMDQsLTEyMiA0MTIsLTIzOCA2MjUsLTM0NCAzMzksLTE2OSA2ODYsLTMyMSAxMDQzLC00NTAgMjQzLC04NyA0OTAsLTE1NSA3NDEsLTIwOCAxNDAsLTI5IDI4MywtNTEgNDI3LC02NiAxNjgsLTE3IDMzNSwtMzMgNTA0LC00MSAxMTQsLTYgMjI5LC05IDM0MywtNiA3LDAgMTQsMSAyMCwxIDE2NCw1IDMyOCwxNSA0OTIsMjggOCwwIDE2LDEgMjQsMiAxMDEsOCAyMDAsMzEgMzAxLDM5eiIvPjxwYXRoIGZpbGw9IiM2MzY0NjYiIGQ9Ik00MTMxIDU4MDdjMzEsMCA1OCwtOCA4MSwtMjQgMjMsLTE2IDQxLC0zOSA1NCwtNzAgMTMsLTMxIDE5LC02NiAxOSwtMTA1IDAsLTMyIC04LC01NyAtMjMsLTczIC0xNSwtMTcgLTM3LC0yNSAtNjUsLTI1bC0zNiAwIC02MyAyOTcgMzMgMHptMjUxIC0yMDRjMCw1OCAtMTAsMTA5IC0zMSwxNTIgLTIwLDQzIC01MCw3NiAtODgsOTggLTM5LDIzIC04NCwzNCAtMTM3LDM0bC0xNDEgMCA5NiAtNDU3IDEyNCAwYzU2LDAgMTAwLDE1IDEzMCw0NSAzMSwzMCA0Niw3MiA0NiwxMjh6Ii8+PHBvbHlnb24gZmlsbD0iIzYzNjQ2NiIgcG9pbnRzPSI0OTMwLDU4ODcgNDY3NSw1ODg3IDQ3NzEsNTQzMSA1MDI3LDU0MzEgNTAxMCw1NTEwIDQ4NTAsNTUxMCA0ODI5LDU2MTAgNDk3OCw1NjEwIDQ5NjEsNTY5MCA0ODEyLDU2OTAgNDc4Nyw1ODA3IDQ5NDcsNTgwNyAiLz48cGF0aCBmaWxsPSIjNjM2NDY2IiBkPSJNNTU1NiA1NzUyYzAsNDMgLTE1LDc4IC00NiwxMDMgLTMxLDI1IC03MywzOCAtMTI1LDM4IC00NiwwIC04MywtOSAtMTExLC0yOGwwIC04NmM0MCwyMiA3OCwzNCAxMTIsMzQgMjMsMCA0MiwtNCA1NSwtMTMgMTMsLTkgMjAsLTIxIDIwLC0zNiAwLC05IC0xLC0xNyAtNCwtMjQgLTMsLTcgLTcsLTEzIC0xMiwtMTkgLTUsLTYgLTE4LC0xNiAtMzksLTMyIC0yOSwtMjEgLTQ5LC00MSAtNjEsLTYxIC0xMiwtMjAgLTE3LC00MiAtMTcsLTY1IDAsLTI3IDYsLTUxIDE5LC03MiAxMywtMjEgMzEsLTM4IDU1LC00OSAyNCwtMTIgNTEsLTE4IDgyLC0xOCA0NSwwIDg2LDEwIDEyNCwzMWwtMzQgNzNjLTMzLC0xNSAtNjMsLTIzIC05MCwtMjMgLTE3LDAgLTMyLDUgLTQzLDE0IC0xMSw5IC0xNywyMiAtMTcsMzcgMCwxMyAzLDI0IDEwLDMzIDcsMTAgMjIsMjIgNDYsMzggMjUsMTcgNDQsMzUgNTcsNTUgMTIsMjAgMTksNDQgMTksNzB6Ii8+PHBvbHlnb24gZmlsbD0iIzYzNjQ2NiIgcG9pbnRzPSI1ODcyLDU4ODcgNTk2OSw1NDMxIDYwNjQsNTQzMSA1OTY3LDU4ODcgIi8+PHBhdGggZmlsbD0iIzYzNjQ2NiIgZD0iTTY1NTIgNTYzMWwxNzYgMCAtNTEgMjM4Yy0yOCwxMCAtNTQsMTYgLTc4LDE5IC0yNCw0IC00OSw1IC03Niw1IC01NCwwIC05NSwtMTUgLTEyNSwtNDYgLTI5LC0zMSAtNDQsLTc0IC00NCwtMTMyIDAsLTU2IDExLC0xMDYgMzMsLTE1MSAyMiwtNDUgNTQsLTgwIDk0LC0xMDQgNDAsLTI0IDg3LC0zNyAxNDAsLTM3IDQ1LDAgODgsMTAgMTI4LDMxbC0zNiA3OGMtMTUsLTggLTMxLC0xNSAtNDYsLTIwIC0xNSwtNSAtMzIsLTcgLTUwLC03IC0zMiwwIC02MCw5IC04NSwyNiAtMjUsMTcgLTQ1LDQyIC01OSw3NCAtMTQsMzIgLTIyLDY2IC0yMiwxMDMgMCwzNiA4LDYyIDIzLDc5IDE1LDE3IDM4LDI1IDY5LDI1IDE2LDAgMzQsLTMgNTMsLTdsMjEgLTkzIC04MyAwIDE3IC04MXoiLz48cGF0aCBmaWxsPSIjNjM2NDY2IiBkPSJNNzQwMyA1ODg3bC0xMDcgMCAtMTExIC0zNDUgLTIgMCAtMSAxMGMtNyw0NSAtMTQsODUgLTIxLDEyMWwtNDUgMjE1IC04NiAwIDk2IC00NTcgMTEyIDAgMTA2IDMzNiAxIDBjMywtMTYgNywtMzggMTIsLTY4IDYsLTI5IDI0LC0xMTkgNTYsLTI2OGw4NiAwIC05NyA0NTd6Ii8+PHBvbHlnb24gZmlsbD0iIzYzNjQ2NiIgcG9pbnRzPSI3NzY5LDU4ODcgNzg2Nyw1NDMxIDc5NjIsNTQzMSA3ODY0LDU4ODcgIi8+PHBhdGggZmlsbD0iIzYzNjQ2NiIgZD0iTTg2MDQgNTg4N2wtMTA3IDAgLTExMSAtMzQ1IC0yIDAgLTEgMTBjLTcsNDUgLTE0LDg1IC0yMSwxMjFsLTQ1IDIxNSAtODYgMCA5NiAtNDU3IDExMiAwIDEwNiAzMzYgMSAwYzMsLTE2IDcsLTM4IDEyLC02OCA2LC0yOSAyNCwtMTE5IDU2LC0yNjhsODYgMCAtOTcgNDU3eiIvPjxwYXRoIGZpbGw9IiM2MzY0NjYiIGQ9Ik05MTg4IDU2MzFsMTc2IDAgLTUxIDIzOGMtMjgsMTAgLTU0LDE2IC03OCwxOSAtMjQsNCAtNDksNSAtNzYsNSAtNTQsMCAtOTUsLTE1IC0xMjUsLTQ2IC0yOSwtMzEgLTQ0LC03NCAtNDQsLTEzMiAwLC01NiAxMSwtMTA2IDMzLC0xNTEgMjIsLTQ1IDU0LC04MCA5NCwtMTA0IDQwLC0yNCA4NywtMzcgMTQwLC0zNyA0NSwwIDg4LDEwIDEyOCwzMWwtMzYgNzhjLTE1LC04IC0zMSwtMTUgLTQ2LC0yMCAtMTUsLTUgLTMyLC03IC01MCwtNyAtMzIsMCAtNjAsOSAtODUsMjYgLTI1LDE3IC00NSw0MiAtNTksNzQgLTE0LDMyIC0yMSw2NiAtMjEsMTAzIDAsMzYgOCw2MiAyMyw3OSAxNSwxNyAzOCwyNSA3MCwyNSAxNiwwIDM0LC0zIDUzLC03bDIxIC05MyAtODMgMCAxNyAtODF6Ii8+PHBvbHlnb24gZmlsbD0iIzYzNjQ2NiIgcG9pbnRzPSIxMDI1MCw1ODg3IDEwMTU1LDU4ODcgMTAyMzQsNTUxMSAxMDEyNCw1NTExIDEwMTQyLDU0MzEgMTA0NTcsNTQzMSAxMDQ0MCw1NTExIDEwMzI5LDU1MTEgIi8+PHBvbHlnb24gZmlsbD0iIzYzNjQ2NiIgcG9pbnRzPSIxMTAyMiw1ODg3IDEwOTI2LDU4ODcgMTA5NjgsNTY5MCAxMDgyMSw1NjkwIDEwNzc5LDU4ODcgMTA2ODQsNTg4NyAxMDc4MCw1NDMxIDEwODc2LDU0MzEgMTA4MzgsNTYxMCAxMDk4NSw1NjEwIDExMDIzLDU0MzEgMTExMTgsNTQzMSAiLz48cG9seWdvbiBmaWxsPSIjNjM2NDY2IiBwb2ludHM9IjExNjQyLDU4ODcgMTEzODcsNTg4NyAxMTQ4NCw1NDMxIDExNzM5LDU0MzEgMTE3MjIsNTUxMCAxMTU2Myw1NTEwIDExNTQyLDU2MTAgMTE2OTEsNTYxMCAxMTY3Myw1NjkwIDExNTI0LDU2OTAgMTE0OTksNTgwNyAxMTY1OSw1ODA3ICIvPjxwb2x5Z29uIGZpbGw9IiM2MzY0NjYiIHBvaW50cz0iMTI2NjcsNTg4NyAxMjQxMiw1ODg3IDEyNTA4LDU0MzEgMTI3NjQsNTQzMSAxMjc0Nyw1NTEwIDEyNTg3LDU1MTAgMTI1NjYsNTYxMCAxMjcxNSw1NjEwIDEyNjk4LDU2OTAgMTI1NDksNTY5MCAxMjUyNCw1ODA3IDEyNjg0LDU4MDcgIi8+PHBhdGggZmlsbD0iIzYzNjQ2NiIgZD0iTTEzMzg3IDU4ODdsLTEwNyAwIC0xMTEgLTM0NSAtMiAwIC0xIDEwYy03LDQ1IC0xNCw4NSAtMjEsMTIxbC00NSAyMTUgLTg2IDAgOTYgLTQ1NyAxMTIgMCAxMDYgMzM2IDEgMGMzLC0xNiA3LC0zOCAxMiwtNjggNiwtMjkgMjQsLTExOSA1NiwtMjY4bDg2IDAgLTk2IDQ1N3oiLz48cGF0aCBmaWxsPSIjNjM2NDY2IiBkPSJNMTM5MDMgNTc5NGMxNiwtNDYgMjgsLTc2IDM0LC04OGwxMzUgLTI3NSA5OSAwIC0yMzQgNDU3IC0xMDQgMCAtNDAgLTQ1NyA5MiAwIDE2IDI3NWMxLDkgMSwyMyAxLDQxIDAsMjEgLTEsMzcgLTIsNDdsMiAweiIvPjxwb2x5Z29uIGZpbGw9IiM2MzY0NjYiIHBvaW50cz0iMTQzODYsNTg4NyAxNDQ4Myw1NDMxIDE0NTc5LDU0MzEgMTQ0ODEsNTg4NyAiLz48cGF0aCBmaWxsPSIjNjM2NDY2IiBkPSJNMTUxMjYgNTc1MmMwLDQzIC0xNSw3OCAtNDYsMTAzIC0zMSwyNSAtNzIsMzggLTEyNSwzOCAtNDYsMCAtODMsLTkgLTExMSwtMjhsMCAtODZjNDAsMjIgNzgsMzQgMTEyLDM0IDIzLDAgNDIsLTQgNTUsLTEzIDEzLC05IDIwLC0yMSAyMCwtMzYgMCwtOSAtMSwtMTcgLTQsLTI0IC0zLC03IC03LC0xMyAtMTIsLTE5IC01LC02IC0xOCwtMTYgLTM5LC0zMiAtMjksLTIxIC00OSwtNDEgLTYxLC02MSAtMTIsLTIwIC0xNywtNDIgLTE3LC02NSAwLC0yNyA2LC01MSAxOSwtNzIgMTMsLTIxIDMxLC0zOCA1NSwtNDkgMjQsLTEyIDUxLC0xOCA4MiwtMTggNDUsMCA4NywxMCAxMjQsMzFsLTM0IDczYy0zMywtMTUgLTYyLC0yMyAtOTAsLTIzIC0xNywwIC0zMSw1IC00MiwxNCAtMTEsOSAtMTcsMjIgLTE3LDM3IDAsMTMgNCwyNCAxMCwzMyA3LDEwIDIyLDIyIDQ2LDM4IDI1LDE3IDQ0LDM1IDU3LDU1IDEzLDIwIDE5LDQ0IDE5LDcweiIvPjxwb2x5Z29uIGZpbGw9IiM2MzY0NjYiIHBvaW50cz0iMTU0NDIsNTg4NyAxNTU0MCw1NDMxIDE1NjM1LDU0MzEgMTU1MzcsNTg4NyAiLz48cGF0aCBmaWxsPSIjNjM2NDY2IiBkPSJNMTYxNjAgNTUwNGMtMjUsMCAtNDgsMTAgLTY5LDI5IC0yMSwxOSAtMzgsNDUgLTQ5LDc5IC0xMiwzMyAtMTgsNjkgLTE4LDEwOCAwLDMxIDcsNTQgMjEsNjkgMTQsMTYgMzMsMjQgNTksMjQgMjUsMCA0OCwtOSA2OSwtMjcgMjEsLTE4IDM3LC00NCA0OSwtNzcgMTIsLTMzIDE3LC03MCAxNywtMTEyIDAsLTMwIC03LC01MiAtMjAsLTY4IC0xNCwtMTYgLTMzLC0yNCAtNTcsLTI0em0xNzUgOTBjMCw1OSAtMTAsMTEyIC0zMSwxNTggLTIxLDQ2IC00OSw4MiAtODUsMTA1IC0zNiwyNCAtNzcsMzYgLTEyNCwzNiAtNTMsMCAtOTUsLTE1IC0xMjUsLTQ2IC0zMCwtMzEgLTQ1LC03MyAtNDUsLTEyOCAwLC01NSAxMCwtMTA2IDMxLC0xNTIgMjEsLTQ2IDQ5LC04MiA4NSwtMTA3IDM2LC0yNSA3OCwtMzcgMTI2LC0zNyA1MywwIDk0LDE1IDEyMyw0NSAyOSwzMCA0NCw3MiA0NCwxMjZ6Ii8+PHBhdGggZmlsbD0iIzYzNjQ2NiIgZD0iTTE2OTk5IDU4ODdsLTEwNyAwIC0xMTEgLTM0NSAtMiAwIC0xIDEwYy03LDQ1IC0xNCw4NSAtMjEsMTIxbC00NSAyMTUgLTg2IDAgOTYgLTQ1NyAxMTIgMCAxMDYgMzM2IDEgMGMyLC0xNiA3LC0zOCAxMiwtNjggNiwtMjkgMjQsLTExOSA1NiwtMjY4bDg2IDAgLTk2IDQ1N3oiLz48L2c+PC9zdmc+";
     function pdfHeader(g, right) {
-      g.fillStyle = "#D03E48"; g.fillRect(80, 78, 26, 26);
-      g.fillStyle = "#111"; g.font = pdfFont(800, 30);
-      let x = 122;
-      "TACTILE".split("").forEach((ch) => { g.fillText(ch, x, 102); x += g.measureText(ch).width + 6; });
+      if (PRINT_LOGO.complete && PRINT_LOGO.naturalWidth) g.drawImage(PRINT_LOGO, 80, 52, 158, 70);
+      else {
+        g.fillStyle = "#D03E48"; g.fillRect(80, 78, 26, 26);
+        g.fillStyle = "#111"; g.font = pdfFont(800, 30);
+        let x = 122;
+        "TACTILE".split("").forEach((ch) => { g.fillText(ch, x, 102); x += g.measureText(ch).width + 6; });
+      }
       g.font = pdfFont(700, 22); g.textAlign = "right"; g.fillStyle = "#555";
       g.fillText(right, PDF_W - 80, 100);
       g.textAlign = "left"; g.fillStyle = "#111";
@@ -3031,8 +3039,21 @@
       const boxH = Math.max(160, PDF_H - 130 - y);
       g.lineWidth = 2; g.strokeRect(L, y, Wd, boxH);
       g.font = pdfFont(500, 24);
-      let ny = y + 42;
-      pdfWrap(g, job.notes || "", Wd - 40).slice(0, Math.floor((boxH - 30) / 34)).forEach((ln) => { g.fillText(ln, L + 20, ny); ny += 34; });
+      let ny = y + 42, qrW = 0;
+      const qrText = WEB && WEB.jobLink ? WEB.jobLink(job) : "";
+      if (qrText) {
+        try {
+          const q = await WEB.qrCode(qrText, "L"), n = q.getModuleCount(), size = Math.min(380, boxH - 70), cellPx = Math.floor(size / (n + 4)), side = cellPx * (n + 4);
+          const qx = R - 20 - side, qy = y + 20;
+          g.fillStyle = "#fff"; g.fillRect(qx, qy, side, side); g.fillStyle = "#111";
+          for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) g.fillRect(qx + (k + 2) * cellPx, qy + (r + 2) * cellPx, cellPx, cellPx);
+          g.font = pdfFont(700, 17); g.fillStyle = "#666"; g.textAlign = "center";
+          g.fillText("SCAN TO UPDATE THIS JOB", qx + side / 2, qy + side + 26);
+          g.textAlign = "left"; g.fillStyle = "#111"; g.font = pdfFont(500, 24);
+          qrW = side + 30;
+        } catch (_) { qrW = 0; }
+      }
+      pdfWrap(g, job.notes || "", Wd - 40 - qrW).slice(0, Math.floor((boxH - 30) / 34)).forEach((ln) => { g.fillText(ln, L + 20, ny); ny += 34; });
       pdfFooter(g, `Printed ${stamp()} · ${db.actor.operator}`);
       saveFile(`job-ticket-${safeName(job.job_code)}.pdf`, pdfBytes([c]), "application/pdf", "Job ticket PDF saved");
     }
@@ -3146,6 +3167,12 @@
       else if (a === "ask-data") askData(act.getAttribute("data-mode"));
       else if (a === "run-data") { const op = DATA_OPS[act.getAttribute("data-mode")]; if (op && isAdmin()) op.run(); }
       else if (a === "import-backup") { if (!isAdmin()) return toast("Only the owner or an editor can do this", "error"); importInput.click(); }
+      else if (a === "scan-advance") {
+        const j = db.jobs.find((x) => String(x.id) === act.getAttribute("data-id"));
+        const nxt = j && JOB_STAGES[JOB_STAGES.indexOf(j.stage) + 1];
+        if (j && nxt) { j.stage = nxt; addActivity("jobs", `${j.job_code} advanced to ${nxt}`); closeModal(); toast(`${j.job_code} → ${nxt}`); render(); }
+        else closeModal();
+      }
       else if (a === "share-team-link") shareTeamLink();
       else if (a === "copy-team-link") copyTeamLink();
       else if (a === "enter-team-link") enterTeamLink();
@@ -3391,7 +3418,9 @@
         if (!name) return;
         const first = e.target.getAttribute("data-first") === "1";
         db.actor = { operator: name, shift: fd.shift, set: true };
-        saveLocal(); closeModal(); toast(first ? `Thanks ${name} — now tap again to save` : `Active: ${name}`); softRender();
+        saveLocal(); closeModal(); softRender();
+        if (WEB && WEB.afterName && first) { WEB.afterName(); if (!modalRoot.hidden) { toast(`Thanks ${name}`); return; } }
+        toast(first ? `Thanks ${name} — now tap again to save` : `Active: ${name}`);
         return;
       }
       if (!guardWrite()) return;
@@ -3472,27 +3501,92 @@
         dockHub.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"></path><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"></path><path d="M9 12h6M9 16h4"></path></svg><span>Log</span>';
       }
       if (ui.route === "/factory-hub") { ui.route = "/overview"; setHash(); }
-      // A short menu: the six daily screens, then everything else folded under "More".
+      // A short menu: seven entries. Screens that belong together share one entry and switch with tabs at the top.
+      const GROUPS = [
+        { label: "Overview", routes: ["/overview"], tabs: [] },
+        { label: "Jobs", routes: ["/jobs", "/machines"], tabs: ["Job Stages", "Machine Plan"] },
+        { label: "Daily Log", routes: ["/tracker"], tabs: [] },
+        { label: "Stock", routes: ["/stock"], tabs: [] },
+        { label: "Site", routes: ["/site-ops", "/schedule"], tabs: ["Site & Fixes", "Sign List"] },
+        { label: "Problems", routes: ["/rework", "/incidents"], tabs: ["Rework", "Safety"] },
+        { label: "Tools", routes: ["/nesting", "/estimator"], tabs: ["Cut Planner", "Price Calculator"] },
+      ];
       const scroll = document.querySelector(".sidebar-scroll");
-      const DAILY = ["/overview", "/jobs", "/machines", "/tracker", "/stock", "/site-ops"], MORE = ["/schedule", "/nesting", "/estimator", "/rework", "/incidents"];
       const pick = (r) => scroll && scroll.querySelector('.nav-link[data-route="' + r + '"]');
-      if (scroll && DAILY.concat(MORE).every(pick)) {
-        const daily = DAILY.map(pick), more = MORE.map(pick);
+      if (scroll && GROUPS.every((g) => g.routes.every(pick))) {
+        const box = document.createElement("div");
+        box.className = "nav-group";
+        GROUPS.forEach((g) => {
+          const links = g.routes.map(pick), a = links[0];
+          const badges = links.flatMap((l) => [...l.querySelectorAll(".nav-badge")]);
+          a.textContent = "";
+          a.insertAdjacentHTML("beforeend", '<span class="nav-bar"></span>');
+          a.appendChild(document.createTextNode(g.label));
+          badges.forEach((b) => a.appendChild(b));
+          a.setAttribute("data-group", g.routes.join(" "));
+          box.appendChild(a);
+        });
         scroll.textContent = "";
-        const g = document.createElement("div");
-        g.className = "nav-group";
-        daily.forEach((a) => g.appendChild(a));
-        const det = document.createElement("details");
-        det.className = "nav-group nav-more";
-        det.innerHTML = '<summary class="nav-group-label">More</summary>';
-        more.forEach((a) => det.appendChild(a));
-        scroll.appendChild(g); scroll.appendChild(det);
+        scroll.appendChild(box);
+        const groupOf = (r) => GROUPS.find((g) => g.routes.includes(r));
         const baseChrome = updateChrome;
         updateChrome = function () {
           baseChrome();
-          if (!det.open && (MORE.includes(ui.route) || [...det.querySelectorAll(".nav-badge")].some((b) => !b.hidden))) det.open = true;
+          const g = groupOf(ui.route);
+          document.querySelectorAll(".nav-link[data-group]").forEach((a) => {
+            if (g && a.getAttribute("data-route") === g.routes[0]) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+          });
+          document.querySelectorAll(".dock-item[data-dock]").forEach((d) => { const dg = groupOf(d.getAttribute("data-dock")); d.classList.toggle("active", !!(dg && g && dg === g)); });
+        };
+        const baseView = renderView;
+        renderView = function () {
+          baseView();
+          const g = groupOf(ui.route);
+          if (!g || g.routes.length < 2) return;
+          const wrap = document.querySelector("#main-content .page-wrap");
+          if (!wrap) return;
+          const bar = document.createElement("div");
+          bar.className = "section-tabs no-print";
+          bar.setAttribute("role", "tablist");
+          bar.innerHTML = g.routes.map((r, i) => `<a href="#${r.slice(1)}" data-route="${r}" role="tab" aria-selected="${r === ui.route}" class="section-tab${r === ui.route ? " active" : ""}">${esc(g.tabs[i])}</a>`).join("");
+          const head = wrap.querySelector(".page-header");
+          if (head) head.parentNode.insertBefore(bar, head); else wrap.insertBefore(bar, wrap.firstChild);
         };
       }
+
+      // A job card's QR code opens that job with one big button to move it on.
+      MUTATING.add("scan-advance");
+      let scanAfterName = null;
+      WEB.afterName = () => { const id = scanAfterName; scanAfterName = null; const j = id && (db.jobs || []).find((x) => String(x.id) === id); if (j) openScanCard(j); };
+      const openScanCard = (job) => {
+        if (!actorSet() && !isReadOnly()) { scanAfterName = String(job.id); openOperatorModal(true); return; }
+        openTraveler(job);
+        const nxt = JOB_STAGES[JOB_STAGES.indexOf(job.stage) + 1];
+        const head = modalRoot.querySelector(".modal-header");
+        if (!head) return;
+        head.insertAdjacentHTML("afterend", nxt
+          ? `<div class="scan-next"><div class="kpi-meta">Now in <strong>${esc(job.stage)}</strong></div><button type="button" class="btn btn-primary btn-lg btn-block scan-next-btn" data-action="scan-advance" data-id="${esc(job.id)}">Done · move to ${esc(nxt)} →</button></div>`
+          : `<div class="scan-next"><div class="scan-done">This job is ready for dispatch.</div></div>`);
+      };
+      const openJobFromLink = (want) => {
+        ui.route = "/jobs";
+        try { history.replaceState(history.state, "", location.pathname + location.search + "#jobs"); } catch (_) {}
+        let waited = 0;
+        const look = () => {
+          // Wait for the team's latest data first, so the card never shows a stage from an old copy (up to 6 s when there is no signal).
+          if (WEB.team && !team.ready && waited < 6000) { waited += 300; setTimeout(look, 300); return; }
+          const j = (db.jobs || []).find((x) => String(x.id) === want);
+          if (j) { render(); openScanCard(j); return; }
+          waited += 300;
+          if ((team.ready && waited > 1500) || waited > 30000) { render(); toast("This job is not in the app any more", "error"); return; }
+          setTimeout(look, 300);
+        };
+        look();
+      };
+      const jobInHash = () => { const m = /^#job=(\d{1,20})$/.exec(location.hash || ""); return m ? m[1] : null; };
+      if (jobInHash()) openJobFromLink(jobInHash());
+      window.addEventListener("hashchange", () => { const id = jobInHash(); if (id) openJobFromLink(id); });
+      WEB.jobLink = (job) => WEB.link ? WEB.link + "#job=" + encodeURIComponent(String(job.id)) : "";
       const later = () => { if (teamIsTyping()) team.needsRender = true; else softRender(); };
       WEB.onNet = () => { teamLabel(); later(); };
       WEB.onOwner = (v) => { role.canEdit = !!v; later(); };
