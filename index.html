@@ -4152,10 +4152,16 @@ length_base[28] = 258;
             </div></div>`; }).join("")}</div>
           <div class="art-sum">Total: <strong id="art-total">${r1(items.reduce((n, it) => n + artSq(it), 0))}</strong> sq ft</div>` : "";
         if (save) save.disabled = !items.length || artState.busy;
+        artFillJobSqft();
+      }
+      function artFillJobSqft() {
+        const f = document.getElementById("nj-sqft");
+        if (f && artState && artState.newJob && artState.items.length) f.value = r1(artState.items.reduce((n, it) => n + artSq(it), 0));
       }
       function artSum() {
         const t = document.getElementById("art-total");
         if (t && artState) t.textContent = r1(artState.items.reduce((n, it) => n + artSq(it), 0));
+        artFillJobSqft();
       }
       modalRoot.addEventListener("input", (e) => {
         const row = e.target.closest(".art-item");
@@ -4174,17 +4180,69 @@ length_base[28] = 258;
       });
       modalRoot.addEventListener("change", (e) => { if (e.target.classList.contains("art-scale")) e.target.dispatchEvent(new Event("input", { bubbles: true })); });
 
+      const ART_PICK = (label) => `<div class="field"><label for="art-link">${label}</label>
+            <div style="display:flex;gap:8px;"><input id="art-link" class="input" type="text" inputmode="url" placeholder="Paste a Google Drive link (file or folder)" autocomplete="off" /><button type="button" class="btn btn-secondary" data-action="art-read-link">Read</button></div>
+            <input id="art-files" class="input" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" style="margin-top:8px;" aria-label="Pick artwork files" /></div>`;
+      const artWire = () => {
+        const fi = document.getElementById("art-files"), li = document.getElementById("art-link");
+        if (fi) fi.addEventListener("change", (e) => { artReadLocal(Array.from(e.target.files || [])); e.target.value = ""; });
+        if (li) li.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); artReadLink(); } });
+      };
+      const baseOpenModal = openModal;
+      openModal = function (title, html) {
+        baseOpenModal(title, html);
+        if (title !== "New Production Job" || isReadOnly()) return;
+        const form = document.getElementById("m-job"), foot = form && form.querySelector(".modal-footer");
+        if (!foot) return;
+        artState = { job: null, newJob: true, items: [], busy: false };
+        foot.insertAdjacentHTML("beforebegin", `<div class="art-new" style="margin-top:12px;">${ART_PICK("Artwork (Drive link, PDF, JPEG or PNG) · fills Sq Ft")}<div id="art-list" style="margin-top:10px;"></div></div>`);
+        artWire();
+      };
+      // After "Create Job": put the artwork on the new job, then save the files from this device to Drive.
+      document.addEventListener("submit", (e) => {
+        if (!e.target || e.target.id !== "m-job" || !artState || !artState.newJob || !artState.items.length) return;
+        const st = artState, before = new Set((db.jobs || []).map((j) => String(j.id)));
+        setTimeout(() => {
+          const job = (db.jobs || []).find((j) => !before.has(String(j.id)));
+          if (!job) return;   // not created (e.g. the job number exists): the form stays open with its artwork
+          if (artState === st) artState = null;
+          artAttachNew(String(job.id), st.items);
+        }, 0);
+      }, true);
+      async function artAttachNew(jobId, items) {
+        let job = artJob(jobId);
+        if (!job) return;
+        const keyed = items.map((it) => ({ it, k: "f" + newId() }));
+        job.files = (Array.isArray(job.files) ? job.files : []).concat(keyed.map(({ it, k }) => ({ k, name: it.name, url: it.url || "", id: it.id || "", pages: it.pages || [], scale: Number(it.scale) || 1,
+          qty: Math.max(1, Number(it.qty) || 1), sqft: artItemSq(it), note: it.note || "", added: dayISO(0), by: db.actor.operator })));
+        job.sqft = artTotal(job);
+        addActivity("jobs", `${job.job_code}: ${items.length} artwork file${items.length > 1 ? "s" : ""} added · ${job.sqft} sq ft`);
+        render();
+        const local = keyed.filter(({ it }) => it.local && !it.url && it.local.size <= 36 * 1024 * 1024);
+        if (!local.length) return;
+        toast(`Saving ${local.length} file${local.length > 1 ? "s" : ""} to Drive…`);
+        let saved = 0;
+        for (const { it, k } of local) {
+          let res = null;
+          try { res = await WEB.call({ a: "upload", name: it.name, client: (artJob(jobId) || {}).client || "", data: await toBase64(it.local) }, 300000); } catch (_) {}
+          const j = artJob(jobId), f = j && Array.isArray(j.files) ? j.files.find((x) => x.k === k) : null;
+          if (!f) continue;
+          if (res && res.ok) { f.url = res.file.url; f.id = res.file.id; saved++; }
+          else f.note = (f.note ? f.note + " · " : "") + "not saved to Drive: " + (res && res.message ? res.message : "no internet");
+          persist(true);
+        }
+        toast(saved === local.length ? `${saved} file${saved > 1 ? "s" : ""} saved in Drive` : `${local.length - saved} file${local.length - saved > 1 ? "s" : ""} not saved to Drive`, saved === local.length ? "ok" : "error");
+        render();
+      }
+
       function openArtAdd(job) {
         artState = { job: String(job.id), items: [], busy: false };
         openModal(`Add artwork · ${job.job_code}`, `
-          <div class="field"><label for="art-link">Google Drive link (a file or a folder)</label>
-            <div style="display:flex;gap:8px;"><input id="art-link" class="input" type="url" inputmode="url" placeholder="https://drive.google.com/…" autocomplete="off" /><button type="button" class="btn btn-secondary" data-action="art-read-link">Read</button></div></div>
-          <div class="field" style="margin-top:12px;"><label for="art-files">Or pick files on this phone or computer (PDF, JPEG, PNG)</label>
-            <input id="art-files" class="input" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" /></div>
+          ${ART_PICK("Google Drive link (file or folder), or pick PDF, JPEG or PNG files")}
           <p class="kpi-meta" style="margin:10px 0 0;">Sizes are read from the files. Check them, and choose "Drawn at" when the artwork was made to scale. Files from this device are saved in Drive under Production Files › ${esc(job.client || "No client")}.</p>
           <div id="art-list" style="margin-top:12px;"></div>
           <div class="modal-footer"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="button" class="btn btn-primary" data-action="art-save" disabled>Add to job</button></div>`);
-        document.getElementById("art-files").addEventListener("change", (e) => { artReadLocal(Array.from(e.target.files || [])); e.target.value = ""; });
+        artWire();
       }
       async function artReadLocal(files) {
         for (const f of files) {
