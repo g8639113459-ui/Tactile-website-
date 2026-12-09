@@ -40,6 +40,7 @@ function doPost(e) {
     else if (req.a === "owner") res = { ok: true };
     else if (req.a === "art") res = art_(req);
     else if (req.a === "upload") res = upload_(req);
+    else if (req.a === "pics") res = pics_(req);
     else return out_({ ok: false, code: "invalid_argument", message: "Unknown request." });
     res.owner = owner;
     if (res.ok) res.t = meta_(false).team;
@@ -360,6 +361,9 @@ function purge_(sh) {
 
 const READ_MAX = 45 * 1024 * 1024;        // larger files are listed but not read
 const FOLDER_MAX = 60;                    // files read from one folder link
+const PIC_MAX = 12;                       // pictures in one request
+const PIC_BYTES = 70000;                  // largest picture passed on; it must also fit one cache entry
+const PREVIEWS = "_previews";             // small pictures made by the uploading phone or PC, inside Production Files
 const UPLOAD_MAX = 48 * 1024 * 1024;      // base64 characters in one upload (a file of about 36 MB)
 
 /** File or folder id from a Google Drive link (or a bare id). */
@@ -383,9 +387,10 @@ function zinflate_(u) {
 }
 
 /** Name, link and size of one Drive file. Only the size of the artwork is read from it. */
-function measure_(file) {
+function measure_(file, pic) {
   const out = { id: file.getId(), name: file.getName(), mime: file.getMimeType(), url: file.getUrl(), bytes: file.getSize(), pages: [] };
   if (!/pdf|image\/(jpeg|png)/i.test(out.mime) && !/\.(pdf|jpe?g|png)$/i.test(out.name)) { out.note = "Only PDF, JPEG and PNG files are read."; return out; }
+  if (pic) { try { const d = dataUrl_(file.getThumbnail()); if (d) out.pic = d; } catch (err) { /* no picture yet */ } }
   if (out.bytes > READ_MAX) { out.note = "Over 45 MB: too large to read here. Type the size in."; return out; }
   try {
     const r = ART.read(file.getBlob().getDataAsString("ISO-8859-1"), zinflate_);
@@ -410,12 +415,12 @@ function art_(req) {
         const f = it.next();
         if (!/pdf|image\/(jpeg|png)/i.test(f.getMimeType())) continue;
         if (files.length >= FOLDER_MAX || Date.now() - start > 240000) { more = true; break; }
-        files.push(measure_(f));
+        files.push(measure_(f, files.length < 8));
       }
       files.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
       return { ok: true, folder: folder.getName(), files: files, more: more };
     }
-    return { ok: true, files: [measure_(DriveApp.getFileById(id.file))] };
+    return { ok: true, files: [measure_(DriveApp.getFileById(id.file), true)] };
   } catch (err) {
     return { ok: false, code: "not_found", message: "This Drive link cannot be opened. It must be in, or shared with, the factory's Google account." };
   }
@@ -455,7 +460,77 @@ function upload_(req) {
     folder = found.hasNext() ? found.next() : root.createFolder(client);
   } finally { lock.releaseLock(); }
   const file = folder.createFile(Utilities.newBlob(bytes, mime, name));
-  return { ok: true, file: { id: file.getId(), name: file.getName(), url: file.getUrl(), bytes: file.getSize() } };
+  const out = { ok: true, file: { id: file.getId(), name: file.getName(), url: file.getUrl(), bytes: file.getSize() } };
+  const thumb = String(req.thumb || "");
+  if (thumb && thumb.length <= 96000) {     // the small picture is optional: the file is saved either way
+    try {
+      const tb = Utilities.base64Decode(thumb);
+      if (tb.length <= PIC_BYTES && picMime_(tb) === "image/jpeg" && lock.tryLock(10000)) {
+        let box;
+        try { box = previews_(true); } finally { lock.releaseLock(); }
+        box.createFile(Utilities.newBlob(tb, "image/jpeg", file.getId() + ".jpg"));
+        out.file.pic = true;
+      }
+    } catch (err) { /* without its picture */ }
+  }
+  return out;
+}
+
+/** The folder of small pictures inside Production Files. */
+function previews_(create) {
+  const root = filesRoot_(), found = root.getFoldersByName(PREVIEWS);
+  return found.hasNext() ? found.next() : create ? root.createFolder(PREVIEWS) : null;
+}
+
+/** "image/jpeg" or "image/png" by the first bytes, else "". */
+function picMime_(b) {
+  if (b && b.length > 3 && (b[0] & 255) === 0xFF && (b[1] & 255) === 0xD8) return "image/jpeg";
+  if (b && b.length > 7 && (b[0] & 255) === 0x89 && (b[1] & 255) === 0x50 && (b[2] & 255) === 0x4E && (b[3] & 255) === 0x47) return "image/png";
+  return "";
+}
+
+/** A small JPEG or PNG as a data: address, or null. */
+function dataUrl_(blob) {
+  if (!blob) return null;
+  const bytes = blob.getBytes();
+  if (!bytes || !bytes.length || bytes.length > PIC_BYTES) return null;
+  const mime = picMime_(bytes);
+  return mime ? "data:" + mime + ";base64," + Utilities.base64Encode(bytes) : null;
+}
+
+/** True when a job, sign or other entry of the factory's data names this Drive file. */
+function attached_(id) {
+  return sheet_(DOCS).createTextFinder(id).findNext() !== null;
+}
+
+/**
+ * Small pictures of artwork, by Drive file id, so the artwork shows on every screen without anyone signing in to Drive.
+ * Only for PDF, JPEG and PNG files that the factory's data names. The picture is the one the uploading device made,
+ * else Drive's own thumbnail of the file.
+ */
+function pics_(req) {
+  const ids = Array.isArray(req.ids) ? req.ids.slice(0, PIC_MAX) : [], pics = {}, cache = CacheService.getScriptCache();
+  let box;                                  // looked up once, and only when a picture is not in the cache
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    if (typeof id !== "string" || !/^[A-Za-z0-9_-]{20,80}$/.test(id)) continue;
+    const hit = cache.get("pic:" + id);
+    if (hit) { pics[id] = hit === "-" ? null : hit; continue; }
+    let data = null;
+    try {
+      if (attached_(id)) {
+        if (box === undefined) box = previews_(false);
+        if (box) { const own = box.getFilesByName(id + ".jpg"); if (own.hasNext()) data = dataUrl_(own.next().getBlob()); }
+        if (!data) {
+          const file = DriveApp.getFileById(id);
+          if (/pdf|image\/(jpeg|png)/i.test(file.getMimeType())) data = dataUrl_(file.getThumbnail());
+        }
+      }
+    } catch (err) { data = null; }
+    pics[id] = data;
+    try { cache.put("pic:" + id, data || "-", data ? CACHE_SECS : 120); } catch (err) { /* read again next time */ }
+  }
+  return { ok: true, pics: pics };
 }
 
 /* ---------------- Artwork size reader (see artsize.js) ---------------- */

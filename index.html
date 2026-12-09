@@ -172,6 +172,29 @@
     .v2-input-big { min-height: 60px; font-size: 24px; font-weight: 800; text-align: center; }
     .v2-work.big { zoom: 1.16; }
     @media (max-width: 760px) { .v2-work > .section-tabs { display: none; } }
+    .pic-wrap { display: none; position: relative; }
+    .pic-wrap.has-pic { display: block; }
+    .pic-btn { padding: 0; border: 0; background: none; cursor: zoom-in; width: 100%; font: inherit; }
+    .pic-box { display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 10px; background: #1D1D24; }
+    .pic-box img { display: block; background: #fff; height: auto; aspect-ratio: var(--pic-r, 1.5); width: min(100%, calc(var(--pic-h, 84px) * var(--pic-r, 1.5))); }
+    .pic-card { --pic-h: 84px; }
+    .pic-card .pic-box { height: 84px; }
+    .pic-hero { --pic-h: min(52vw, 240px); margin: 0 0 10px; }
+    .pic-hero .pic-box { border-radius: 12px; }
+    .v2-now .pic-hero { margin: 2px 0; }
+    .pic-mini.has-pic { display: inline-block; flex: none; width: 46px; }
+    .pic-mini .pic-box { width: 46px; height: 46px; border-radius: 8px; }
+    .pic-mini .pic-box img { width: 46px; height: 46px; aspect-ratio: auto; object-fit: cover; }
+    .pic-more { position: absolute; right: 6px; bottom: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.78); color: #fff; font-size: 11px; font-weight: 800; }
+    .pic-mini .pic-more { right: 2px; bottom: 2px; padding: 0 5px; font-size: 10px; }
+    .job-card > .pic-card { margin-bottom: 8px; }
+    .art-thumb { display: block; max-width: 100%; max-height: 130px; border-radius: 8px; background: #fff; object-fit: contain; align-self: flex-start; }
+    .v2-table .pic-mini { margin-bottom: 4px; }
+    .pic-light { position: fixed; inset: 0; z-index: 120; background: rgba(0,0,0,0.93); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
+    .pic-light[hidden] { display: none; }
+    .pic-light img { background: #fff; border-radius: 8px; height: auto; aspect-ratio: var(--pic-r, 1.5); width: min(94vw, 760px, calc((100vh - 150px) * var(--pic-r, 1.5))); }
+    .pic-light-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; color: #fff; font-size: 14px; text-align: center; overflow-wrap: anywhere; }
+    .pic-light-x { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.4); background: rgba(0,0,0,0.5); color: #fff; font-size: 24px; cursor: pointer; }
     .v2-board { flex: 1 1 100%; min-width: 0; }
     .v2-side { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
     .v2-side > .card { flex: 1 1 300px; min-width: 0; }
@@ -4292,6 +4315,185 @@ length_base[28] = 258;
 
     modalRoot.addEventListener("click", (e) => { if (e.target === modalRoot) closeModal(); });
     if (WEB) {
+      // ---------- Artwork pictures: a small picture of each artwork file, shown wherever the job is ----------
+      // Nobody signs in to Drive: the data service passes on a small picture of each file a job names.
+      // Each device keeps the pictures it has seen (IndexedDB), so they also show with no signal.
+      const picUrls = new Map();       // Drive file id -> blob: address of the picture, ready to show
+      const picMiss = new Map();       // Drive file id -> when the service last had no picture for it
+      const picWait = new Map();       // Drive file id -> the request in flight
+      const picRatio = new Map();      // Drive file id -> width / height, so the picture is laid out without bars
+      const picOk = (d) => typeof d === "string" && d.length < 130000 && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+/=]+$/.test(d);
+      const picIdOfUrl = (u) => { const m = String(u || "").match(/\/d\/([A-Za-z0-9_-]{20,80})/) || String(u || "").match(/[?&]id=([A-Za-z0-9_-]{20,80})/); return m ? m[1] : ""; };
+      const picIdOf = (f) => (f && /^[A-Za-z0-9_-]{20,80}$/.test(String(f.id || "")) ? String(f.id) : picIdOfUrl(f && f.url));
+      const jobPics = (j) => (Array.isArray(j && j.files) ? j.files : []).map((f) => ({ id: picIdOf(f), name: String(f.name || ""), url: /^https:\/\//.test(String(f.url || "")) ? String(f.url) : "" })).filter((f) => f.id);
+
+      let picDbP = null;
+      const picDb = () => picDbP || (picDbP = new Promise((res) => {
+        try { const r = indexedDB.open("fos_pics", 1); r.onupgradeneeded = () => r.result.createObjectStore("p"); r.onsuccess = () => res(r.result); r.onerror = () => res(null); r.onblocked = () => res(null); } catch (_) { res(null); }
+      }));
+      const picRead = (id) => picDb().then((d) => (d ? new Promise((res) => { try { const q = d.transaction("p").objectStore("p").get(id); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch (_) { res(null); } }) : null));
+      const picWrite = (id, data) => { picDb().then((d) => { if (d) try { d.transaction("p", "readwrite").objectStore("p").put(data, id); } catch (_) {} }); };
+      picDb().then((d) => {            // a device that has seen very many pictures starts again rather than fill the phone
+        if (!d) return;
+        try { const s = d.transaction("p", "readwrite").objectStore("p"), c = s.count(); c.onsuccess = () => { if (c.result > 800) s.clear(); }; } catch (_) {}
+      });
+      function picToUrl(id, data) {
+        if (!picOk(data)) return null;
+        try {
+          const at = data.indexOf(","), bin = atob(data.slice(at + 1)), bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const url = URL.createObjectURL(new Blob([bytes], { type: data.slice(5, data.indexOf(";")) }));
+          picUrls.set(id, url);
+          return url;
+        } catch (_) { return null; }
+      }
+      /** Keep a picture this device already has (it made it, or the service just sent it). */
+      function picKeep(id, data) {
+        if (!id || !picOk(data) || picUrls.has(id)) return;
+        if (picToUrl(id, data)) { picWrite(id, data); picMiss.delete(id); picScanSoon(); }
+      }
+      let picAsk = [], picTimer = null, picBusy = false;
+      async function picPump() {
+        if (picBusy) return;
+        picBusy = true;
+        try {
+          while (picAsk.length) {
+            const batch = picAsk.splice(0, 8);
+            let res = null;
+            try { if (WEB.team && !WEB.offline && WEB.call) res = await WEB.call({ a: "pics", ids: batch.map((b) => b.id) }, 60000); } catch (_) { res = null; }
+            batch.forEach((b) => {
+              const d = res && res.ok && res.pics ? res.pics[b.id] : null;
+              let url = null;
+              if (picOk(d)) { url = picToUrl(b.id, d); if (url) picWrite(b.id, d); }
+              if (!url) picMiss.set(b.id, Date.now());
+              b.res(url);
+            });
+          }
+        } finally { picBusy = false; }
+      }
+      /** The picture of a Drive file as a blob: address, or null when there is none (yet). */
+      function picGet(id) {
+        if (picUrls.has(id)) return Promise.resolve(picUrls.get(id));
+        if (picMiss.has(id) && Date.now() - picMiss.get(id) < 120000) return Promise.resolve(null);
+        if (picWait.has(id)) return picWait.get(id);
+        const p = picRead(id).then((d) => {
+          const have = d && picToUrl(id, d);
+          if (have) return have;
+          return new Promise((res) => { picAsk.push({ id, res }); clearTimeout(picTimer); picTimer = setTimeout(picPump, 60); });
+        }).then((url) => { picWait.delete(id); return url; }, () => { picWait.delete(id); return null; });
+        picWait.set(id, p);
+        return p;
+      }
+
+      /** A small JPEG of a picture file picked on this device, as a data: address. PDFs get theirs from Drive. */
+      async function picMake(file) {
+        try {
+          if (!file) return null;
+          if (!/^image\/(jpeg|png)$/i.test(file.type || "") && !/\.(jpe?g|png)$/i.test(file.name || "")) return null;
+          let src = null, w = 0, h = 0;
+          if (window.createImageBitmap) { try { src = await createImageBitmap(file); w = src.width; h = src.height; } catch (_) { src = null; } }
+          if (!src) {
+            const url = URL.createObjectURL(file);
+            try { src = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; }); w = src.naturalWidth; h = src.naturalHeight; }
+            finally { setTimeout(() => URL.revokeObjectURL(url), 2000); }
+          }
+          if (!w || !h) return null;
+          const tries = [[640, 0.72], [560, 0.6], [440, 0.55], [320, 0.5]];
+          for (let i = 0; i < tries.length; i++) {
+            const k = Math.min(1, tries[i][0] / Math.max(w, h)), c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+            const g = c.getContext("2d");
+            g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(src, 0, 0, c.width, c.height);
+            const d = c.toDataURL("image/jpeg", tries[i][1]);
+            if (picOk(d) && d.length <= 90000) return d;
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      // ---- in the page ----
+      /** The picture of one file. cls: pic-card (board), pic-hero (large), pic-mini (in a row). open: tapping shows it large. */
+      function picBox(f, cls, open) {
+        if (!f || !f.id) return "";
+        const url = picUrls.get(f.id), alt = esc(f.name ? "Artwork: " + f.name : "Artwork"), r = picRatio.get(f.id);
+        const img = url ? `<img src="${esc(url)}" data-pid="${esc(f.id)}" ${r ? `style="--pic-r:${r}" data-fit="1"` : ""} alt="${alt}" />` : `<img data-pic="${esc(f.id)}" data-pid="${esc(f.id)}" alt="${alt}" />`;
+        const more = f.more ? `<span class="pic-more">+${f.more}</span>` : "";
+        return open
+          ? `<button type="button" class="pic-wrap pic-btn ${cls}${url ? " has-pic" : ""}" data-pic-open="${esc(f.id)}" data-pic-name="${esc(f.name || "")}" data-pic-url="${esc(f.url || "")}" aria-label="${alt}, show larger"><span class="pic-box">${img}</span>${more}</button>`
+          : `<span class="pic-wrap ${cls}${url ? " has-pic" : ""}"><span class="pic-box">${img}</span>${more}</span>`;
+      }
+      /** The first artwork picture of a job, with "+2" when it has more files. */
+      function jobPicHtml(j, cls, open) {
+        const list = jobPics(j);
+        return list.length ? picBox(Object.assign({}, list[0], { more: list.length - 1 }), cls, open) : "";
+      }
+      let picRaf = 0, picRetry = null;
+      function picHydrate() {
+        document.querySelectorAll("img[data-pic]:not([data-pic-asked])").forEach((img) => {
+          const id = img.getAttribute("data-pic");
+          img.setAttribute("data-pic-asked", "1");
+          picGet(id).then((url) => {
+            if (!img.isConnected) return;
+            if (url) { img.src = url; img.removeAttribute("data-pic"); const w = img.closest(".pic-wrap"); if (w) w.classList.add("has-pic"); picFit(img); }
+            else { img.removeAttribute("data-pic-asked"); if (!picRetry) picRetry = setTimeout(() => { picRetry = null; picScan(); }, 125000); }   // Drive may not have made its picture yet
+          });
+        });
+      }
+      /** The job board of the Jobs screen gets the picture on each card. */
+      function picDecorate() {
+        document.querySelectorAll("#main-content .job-card:not([data-pic-card])").forEach((card) => {
+          card.setAttribute("data-pic-card", "1");
+          const b = card.querySelector('[data-action="open-traveler"][data-id]'), j = b && (db.jobs || []).find((x) => String(x.id) === b.getAttribute("data-id"));
+          const html = j ? jobPicHtml(j, "pic-card") : "";
+          if (html) card.insertAdjacentHTML("afterbegin", html);
+        });
+      }
+      /** Give the picture its own shape, so a wide wall graphic and a tall sign both sit right. */
+      function picFit(img) {
+        const id = img.getAttribute("data-pid");
+        let r = picRatio.get(id);
+        if (!r && img.complete && img.naturalWidth && img.naturalHeight) { r = Math.min(6, Math.max(0.3, Math.round((img.naturalWidth / img.naturalHeight) * 1000) / 1000)); picRatio.set(id, r); }
+        if (r) { img.style.setProperty("--pic-r", String(r)); img.setAttribute("data-fit", "1"); }
+        else if (!img.getAttribute("data-fit-wait")) { img.setAttribute("data-fit-wait", "1"); img.addEventListener("load", () => picFit(img), { once: true }); }
+      }
+      function picScan() { picRaf = 0; try { picDecorate(); picHydrate(); document.querySelectorAll("img[data-pid][src]:not([data-fit])").forEach(picFit); } catch (_) {} }
+      function picScanSoon() { if (!picRaf) picRaf = requestAnimationFrame(picScan); }
+      new MutationObserver(picScanSoon).observe(document.body, { childList: true, subtree: true });
+
+      // Tap a picture on the ticket or on My work to see it as large as the screen allows.
+      function picLight(id, name, url) {
+        let el = document.getElementById("pic-light");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "pic-light"; el.className = "pic-light no-print"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Artwork");
+          el.addEventListener("click", (e) => { if (!e.target.closest("a")) el.hidden = true; });
+          document.body.appendChild(el);
+        }
+        const have = picUrls.get(id);
+        el.innerHTML = `<button type="button" class="pic-light-x" aria-label="Close">×</button>${have ? `<img src="${esc(have)}" data-pid="${esc(id)}" ${picRatio.get(id) ? `style="--pic-r:${picRatio.get(id)}" data-fit="1"` : ""} alt="${esc(name || "Artwork")}" />` : `<img data-pic="${esc(id)}" data-pid="${esc(id)}" alt="${esc(name || "Artwork")}" />`}
+          <div class="pic-light-cap"><strong>${esc(name || "")}</strong>${/^https:\/\//.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Open the file in Drive</a>` : ""}</div>`;
+        el.hidden = false;
+        const x = el.querySelector(".pic-light-x");
+        if (x) x.focus();
+      }
+      document.addEventListener("click", (e) => {
+        const p = e.target.closest && e.target.closest("[data-pic-open]");
+        if (!p) return;
+        e.preventDefault();
+        picLight(p.getAttribute("data-pic-open"), p.getAttribute("data-pic-name"), p.getAttribute("data-pic-url"));
+      });
+      document.addEventListener("keydown", (e) => { if (e.key !== "Escape") return; const el = document.getElementById("pic-light"); if (el && !el.hidden) { el.hidden = true; e.stopPropagation(); } }, true);
+
+      // The job ticket opens with the artwork on top.
+      {
+        const basePicTicket = openTraveler;
+        openTraveler = function (job) {
+          basePicTicket(job);
+          const head = modalRoot.querySelector(".modal-header");
+          const html = head && job ? jobPicHtml(job, "pic-hero", true) : "";
+          if (html) head.insertAdjacentHTML("afterend", html);
+        };
+      }
       // ---------- Artwork files on a job: size, sq ft, saved in Drive ----------
       const ART_SCALES = [1, 10, 20, 50, 100];
       const r1 = (x) => Math.round(x * 10) / 10;
@@ -4321,7 +4523,7 @@ length_base[28] = 258;
         const files = Array.isArray(job.files) ? job.files : [], total = artTotal(job), ro = isReadOnly();
         const html = `<div class="art-box">
           <div class="art-head"><strong>Artwork files</strong><span class="kpi-meta">${files.length ? `${files.length} file${files.length > 1 ? "s" : ""} · ${total} sq ft` : "None yet"}</span></div>
-          ${files.map((f, i) => `<div class="art-row"><div class="art-name">${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a>` : esc(f.name)}<span class="kpi-meta">${esc(artSize(f))}${f.note ? " · " + esc(f.note) : ""}</span></div><strong class="tabular">${r1(artSq(f))} sq ft</strong>${ro ? "" : `<button type="button" class="icon-btn" data-action="art-remove" data-id="${esc(job.id)}" data-i="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</div>`).join("")}
+          ${files.map((f, i) => `<div class="art-row">${picBox({ id: picIdOf(f), name: f.name, url: /^https:\/\//.test(String(f.url || "")) ? f.url : "" }, "pic-mini", true)}<div class="art-name">${f.url ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(f.name)}</a>` : esc(f.name)}<span class="kpi-meta">${esc(artSize(f))}${f.note ? " · " + esc(f.note) : ""}</span></div><strong class="tabular">${r1(artSq(f))} sq ft</strong>${ro ? "" : `<button type="button" class="icon-btn" data-action="art-remove" data-id="${esc(job.id)}" data-i="${i}" aria-label="Remove ${esc(f.name)}">×</button>`}</div>`).join("")}
           ${ro ? "" : `<div class="art-actions"><button type="button" class="btn btn-secondary btn-sm" data-action="art-add" data-id="${esc(job.id)}">+ Add artwork</button>${files.length ? `<button type="button" class="btn btn-ghost btn-sm" data-action="art-printed" data-id="${esc(job.id)}">Printed · log ${total} sq ft</button>` : ""}</div>`}
         </div>`;
         const foot = panel.querySelector(".modal-footer");
@@ -4337,6 +4539,7 @@ length_base[28] = 258;
         box.innerHTML = items.length ? `<div class="art-table">${items.map((it, i) => {
           const one = (it.pages || []).length <= 1, p = (it.pages || [])[0] || { w: "", h: "" };
           return `<div class="art-item" data-i="${i}">
+            ${picOk(it.thumb) ? `<img class="art-thumb" src="${it.thumb}" alt="Artwork: ${esc(it.name)}" />` : ""}
             <div class="art-name"><strong>${esc(it.name)}</strong><span class="kpi-meta">${esc(it.status || (it.local ? "from this device" : "from Drive"))}${it.note ? " · " + esc(it.note) : ""}</span></div>
             <div class="art-edit">
               ${one ? `<label>W mm<input class="input art-w" type="number" min="0" step="any" inputmode="decimal" value="${esc(p.w)}" /></label><label>H mm<input class="input art-h" type="number" min="0" step="any" inputmode="decimal" value="${esc(p.h)}" /></label>` : `<span class="kpi-meta">${it.pages.length} pages: ${esc(it.pages.slice(0, 3).map((q) => `${q.w}×${q.h}`).join(", "))}${it.pages.length > 3 ? "…" : ""} mm</span>`}
@@ -4408,6 +4611,7 @@ length_base[28] = 258;
         let job = artJob(jobId);
         if (!job) return;
         const keyed = items.map((it) => ({ it, k: "f" + newId() }));
+        items.forEach((it) => { if (it.id) picKeep(it.id, it.thumb); });
         job.files = (Array.isArray(job.files) ? job.files : []).concat(keyed.map(({ it, k }) => ({ k, name: it.name, url: it.url || "", id: it.id || "", pages: it.pages || [], scale: Number(it.scale) || 1,
           qty: Math.max(1, Number(it.qty) || 1), sqft: artItemSq(it), note: it.note || "", added: dayISO(0), by: db.actor.operator })));
         job.sqft = artTotal(job);
@@ -4419,10 +4623,10 @@ length_base[28] = 258;
         let saved = 0;
         for (const { it, k } of local) {
           let res = null;
-          try { res = await WEB.call({ a: "upload", name: it.name, client: (artJob(jobId) || {}).client || "", data: await toBase64(it.local) }, 300000); } catch (_) {}
+          try { res = await WEB.call({ a: "upload", name: it.name, client: (artJob(jobId) || {}).client || "", data: await toBase64(it.local), thumb: picOk(it.thumb) ? it.thumb.split(",")[1] : undefined }, 300000); } catch (_) {}
           const j = artJob(jobId), f = j && Array.isArray(j.files) ? j.files.find((x) => x.k === k) : null;
           if (!f) continue;
-          if (res && res.ok) { f.url = res.file.url; f.id = res.file.id; saved++; }
+          if (res && res.ok) { f.url = res.file.url; f.id = res.file.id; saved++; picKeep(res.file.id, it.thumb); }
           else f.note = (f.note ? f.note + " · " : "") + "not saved to Drive: " + (res && res.message ? res.message : "no internet");
           persist(true);
         }
@@ -4449,6 +4653,7 @@ length_base[28] = 258;
             if (f.size > 36 * 1024 * 1024) it.note = (it.note ? it.note + " · " : "") + "over 36 MB: size kept, file not saved to Drive";
           } catch (_) { it.note = "The size could not be read. Type it in."; }
           it.status = "from this device";
+          if (!it.bad) it.thumb = (await picMake(f)) || "";
           if (it.bad) artState.items.splice(artState.items.indexOf(it), 1), toast(`${f.name}: only PDF, JPEG and PNG files`, "error");
           artList();
         }
@@ -4462,7 +4667,7 @@ length_base[28] = 258;
           const res = await WEB.call({ a: "art", link }, 300000);
           if (!res.ok) return toast(res.message || "The link could not be read", "error");
           if (!res.files.length) return toast("No PDF, JPEG or PNG files found there", "error");
-          res.files.forEach((f) => artState.items.push({ name: f.name, url: f.url, id: f.id, pages: f.pages || [], scale: 1, qty: 1, note: f.note || "" }));
+          res.files.forEach((f) => artState.items.push({ name: f.name, url: f.url, id: f.id, pages: f.pages || [], scale: 1, qty: 1, note: f.note || "", thumb: picOk(f.pic) ? f.pic : "" }));
           if (res.more) toast("Only the first 60 files in the folder were read", "error");
           if (el) el.value = "";
           artList();
@@ -4481,8 +4686,9 @@ length_base[28] = 258;
           if (it.local.size > 36 * 1024 * 1024) continue;
           it.status = `saving to Drive (${n} of ${artState.items.length})…`; artList();
           try {
-            const res = await WEB.call({ a: "upload", name: it.name, client: job.client || "", data: await toBase64(it.local) }, 300000);
+            const res = await WEB.call({ a: "upload", name: it.name, client: job.client || "", data: await toBase64(it.local), thumb: picOk(it.thumb) ? it.thumb.split(",")[1] : undefined }, 300000);
             if (res.ok) { it.url = res.file.url; it.id = res.file.id; it.status = "saved in Drive"; }
+            
             else it.note = (it.note ? it.note + " · " : "") + "not saved to Drive: " + (res.message || "error");
           } catch (_) { it.note = (it.note ? it.note + " · " : "") + "not saved to Drive (no internet)"; }
           artList();
@@ -4491,6 +4697,7 @@ length_base[28] = 258;
         if (!Array.isArray(fresh.files)) fresh.files = [];
         artState.items.forEach((it) => fresh.files.push({ name: it.name, url: it.url || "", id: it.id || "", pages: it.pages || [], scale: Number(it.scale) || 1, qty: Math.max(1, Number(it.qty) || 1),
           sqft: artItemSq(it), note: it.note || "", added: dayISO(0), by: db.actor.operator }));
+        artState.items.forEach((it) => { if (it.id) picKeep(it.id, it.thumb); });
         const total = artTotal(fresh), added = artState.items.length;
         fresh.sqft = total;
         artState = null;
@@ -4669,6 +4876,7 @@ length_base[28] = 258;
           return `<div class="v2-col">
             <button type="button" class="v2-col-head" data-route="/jobs" data-jump-stage="${esc(st)}"><span class="v2-no">${String(i + 1).padStart(2, "0")}</span><span class="v2-col-name">${esc(st)}</span><span class="v2-col-meta tabular">${list.length} · ${sqftOf(sq)}</span></button>
             ${list.slice(0, 4).map((j) => { const d = v2Due(j); return `<button type="button" class="v2-job ${d.cls === "late" ? "is-late" : ""}" data-action="open-traveler" data-id="${esc(j.id)}">
+              ${jobPicHtml(j, "pic-card")}
               <span class="v2-job-top"><span class="tabular v2-code">${esc(j.job_code)}</span><span class="v2-chip ${d.cls}">${esc(d.text)}</span></span>
               <span class="v2-job-title">${esc(j.title)}</span>
               ${j.problem || (j.by && j.by_on === today) ? `<span class="v2-qchips">${j.problem ? `<span class="v2-chip late">Problem</span>` : ""}${j.by && j.by_on === today ? `<span class="v2-who">${esc(j.by)}</span>` : ""}</span>` : ""}
@@ -4851,7 +5059,7 @@ length_base[28] = 258;
                 <td class="tabular">${num(qtyOf(r))}</td>
                 <td><div class="v2-gates">${gate(r, "survey_ok", "Survey")}${gate(r, "proof_ok", "Proof")}${gate(r, "pmc_ok", "Client")}</div></td>
                 <td>${ro ? esc(r.status) : `<label class="sr-only" for="v2-st-${esc(r.id)}">Production for ${esc(r.location_code)}</label><select id="v2-st-${esc(r.id)}" class="select v2-st" data-v2-status="${esc(r.id)}">${["Proof Pending", "Awaiting PMC", "In Fabrication", "Packed", "Installed"].map((s) => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select>`}</td>
-                <td>${r.install_photo ? `<a href="${esc(r.install_photo)}" target="_blank" rel="noopener noreferrer" class="v2-photo-link">Photo${r.installed_on ? " · " + esc(r.installed_on.slice(5)) : ""}</a>` : ""}${ro ? "" : `<div class="v2-row-btns"><button type="button" class="btn btn-ghost btn-sm" data-action="v2-photo" data-id="${esc(r.id)}">${r.install_photo ? "New photo" : "Installed + photo"}</button><button type="button" class="btn btn-ghost btn-sm" data-action="v2-snag" data-id="${esc(r.id)}">Snag</button></div>`}</td>
+                <td>${r.install_photo ? `${picBox({ id: picIdOfUrl(r.install_photo), name: r.location_code + " installed", url: /^https:\/\//.test(r.install_photo) ? r.install_photo : "" }, "pic-mini", true)}<a href="${esc(r.install_photo)}" target="_blank" rel="noopener noreferrer" class="v2-photo-link">Photo${r.installed_on ? " · " + esc(r.installed_on.slice(5)) : ""}</a>` : ""}${ro ? "" : `<div class="v2-row-btns"><button type="button" class="btn btn-ghost btn-sm" data-action="v2-photo" data-id="${esc(r.id)}">${r.install_photo ? "New photo" : "Installed + photo"}</button><button type="button" class="btn btn-ghost btn-sm" data-action="v2-snag" data-id="${esc(r.id)}">Snag</button></div>`}</td>
               </tr>`).join("") || `<tr><td colspan="7" class="kpi-meta">No signs match.</td></tr>`}
               </tbody></table></div>
             </div>
@@ -4881,7 +5089,9 @@ length_base[28] = 258;
           if (f.size > 36 * 1024 * 1024) return toast("That photo is too large", "error");
           toast("Saving the photo to Drive…");
           let res = null;
-          try { const data = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1] || ""); fr.onerror = no; fr.readAsDataURL(f); }); res = await WEB.call({ a: "upload", name: `${r.location_code} installed ${dayISO(0)}${/png$/i.test(f.type) ? ".png" : ".jpg"}`, client: r.project_name || "", data }, 300000); } catch (_) {}
+          const thumb = await picMake(f);
+          try { const data = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1] || ""); fr.onerror = no; fr.readAsDataURL(f); }); res = await WEB.call({ a: "upload", name: `${r.location_code} installed ${dayISO(0)}${/png$/i.test(f.type) ? ".png" : ".jpg"}`, client: r.project_name || "", data, thumb: picOk(thumb) ? thumb.split(",")[1] : undefined }, 300000); } catch (_) {}
+          if (res && res.ok) picKeep(res.file.id, thumb);
           const row = v2Row(r.id);
           if (!row) return;
           row.status = "Installed"; row.installed_on = dayISO(0); row.installed_by = db.actor.operator;
@@ -5182,7 +5392,7 @@ length_base[28] = 258;
           const waited = lastTouch(j) ? -v2Diff(lastTouch(j)) : 0;
           const chips = `${j.problem ? `<span class="v2-chip late">${esc(T("problem"))}</span>` : ""}${waited >= 3 ? `<span class="v2-chip soon">${esc(T("waiting", { n: waited }))}</span>` : ""}<span class="v2-chip ${d.cls}">${esc(dueText(j))}</span>`;
           const who = j.by && j.by_on === today ? `<span class="v2-who">${esc(T("onIt", { name: j.by }))}</span>` : "";
-          if (!open) return `<button type="button" class="v2-queue" data-action="v2-pick" data-id="${esc(j.id)}" aria-expanded="false"><span class="v2-qn tabular">${i + 1}</span><span class="v2-grow"><strong>${esc(j.job_code)} · ${esc(j.title)}</strong><span class="kpi-meta">${esc(j.client)}${st === "All" ? " · " + esc(j.stage) : ""}</span><span class="v2-qchips">${chips}${who}</span></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg></button>`;
+          if (!open) return `<button type="button" class="v2-queue" data-action="v2-pick" data-id="${esc(j.id)}" aria-expanded="false"><span class="v2-qn tabular">${i + 1}</span>${jobPicHtml(j, "pic-mini")}<span class="v2-grow"><strong>${esc(j.job_code)} · ${esc(j.title)}</strong><span class="kpi-meta">${esc(j.client)}${st === "All" ? " · " + esc(j.stage) : ""}</span><span class="v2-qchips">${chips}${who}</span></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg></button>`;
           const plan = (db.machinePlan || []).find((p) => Number(p.job_id) === Number(j.id) && p.status !== "Done");
           const m = db.machines.find((x) => Number(x.id) === Number(plan ? plan.machine_id : j.machine_id));
           return `<div class="card v2-now">
@@ -5190,6 +5400,7 @@ length_base[28] = 258;
             <span class="v2-now-code tabular">${esc(j.job_code)}</span>
             <span class="v2-now-title">${esc(j.title)}</span>
             <span class="kpi-meta">${esc(j.client)}${j.priority && j.priority !== "Normal" ? " · " + esc(j.priority) : ""}</span>
+            ${jobPicHtml(j, "pic-hero", true)}
             ${j.problem ? `<p class="v2-prob-line">${esc(j.problem.t)} · ${esc(j.problem.by)}</p>` : ""}${who}
             <div class="v2-facts"><div><span>${esc(T("machine"))}</span><strong>${esc(m ? m.name : "—")}</strong></div><div><span>${esc(T("material"))}</span><strong>${esc(j.material || "—")}</strong></div><div><span>${esc(T("size"))}</span><strong class="tabular">${j.sqft ? sqftOf(j.sqft) + " sq ft" : "—"}</strong></div></div>
             ${j.notes ? `<p class="v2-note-text">${esc(j.notes)}</p>` : ""}
