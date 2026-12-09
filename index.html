@@ -1745,13 +1745,13 @@
           </div>
 
           ${renderSampleNotice()}
-          <a href="#factory-hub" data-route="/factory-hub" class="card card-interactive hub-banner no-print">
+          ${WEB ? "" : `<a href="#factory-hub" data-route="/factory-hub" class="card card-interactive hub-banner no-print">
             <div>
               <h2 class="hub-banner-title"><span class="eyebrow-sq"></span>Factory Hub</h2>
-              <p class="hub-banner-desc">${WEB ? "All 8 daily floor tools in one place." : "All 8 daily floor tools and the full Factory Hub in one place."}</p>
+              <p class="hub-banner-desc">All 8 daily floor tools and the full Factory Hub in one place.</p>
             </div>
             <span class="btn btn-primary btn-sm">Open Factory Hub →</span>
-          </a>
+          </a>`}
 
           <div class="kpi-grid">
             <a href="#tracker" data-route="/tracker" class="card card-interactive kpi-card">
@@ -2427,7 +2427,7 @@
       const s = q.trim().toLowerCase();
       const out = [];
       const pages = [
-        ["Overview / Today's Numbers", "/overview"], ["Factory Hub", "/factory-hub"],
+        ["Overview / Today's Numbers", "/overview"], ...(WEB ? [] : [["Factory Hub", "/factory-hub"]]),
         ["Job Stages", "/jobs"], ["Sign List & Approvals", "/schedule"],
         ["Machine Plan", "/machines"], ["Daily Log (Factory Tracker)", "/tracker"], ["Stock Register", "/stock"],
         ["Cut Planner (Sheet Nesting)", "/nesting"], ["Site Check & Fixes", "/site-ops"],
@@ -3458,6 +3458,16 @@
 
     modalRoot.addEventListener("click", (e) => { if (e.target === modalRoot) closeModal(); });
     if (WEB) {
+      // No Factory Hub page on the website: the menu takes its place, and the phone bar gets the Daily Log instead.
+      const hubAt = VALID_ROUTES.indexOf("/factory-hub");
+      if (hubAt >= 0) VALID_ROUTES.splice(hubAt, 1);
+      document.querySelectorAll('.nav-link[data-route="/factory-hub"]').forEach((el) => el.remove());
+      const dockHub = document.querySelector('.dock-item[data-route="/factory-hub"]');
+      if (dockHub) {
+        dockHub.setAttribute("href", "#tracker"); dockHub.setAttribute("data-route", "/tracker"); dockHub.setAttribute("data-dock", "/tracker");
+        dockHub.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"></path><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"></path><path d="M9 12h6M9 16h4"></path></svg><span>Log</span>';
+      }
+      if (ui.route === "/factory-hub") { ui.route = "/overview"; setHash(); }
       const later = () => { if (teamIsTyping()) team.needsRender = true; else softRender(); };
       WEB.onNet = () => { teamLabel(); later(); };
       WEB.onOwner = (v) => { role.canEdit = !!v; later(); };
