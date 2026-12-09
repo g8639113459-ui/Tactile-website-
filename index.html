@@ -125,6 +125,53 @@
     .v2-me > div { padding: 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .v2-me span:last-child { font-size: 11px; color: var(--text-muted); }
     .v2-me-val { font-size: 24px; font-weight: 800; line-height: 1; }
+    .v2-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .v2-lang { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); }
+    .v2-lang button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: var(--text-muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .v2-lang button.active { background: #F4F4F5; color: #0B0B0E; }
+    .v2-tool { min-width: 44px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .v2-tool.active { background: #F4F4F5; color: #0B0B0E; }
+    .v2-banner { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; font-size: 15px; font-weight: 700; line-height: 1.35; }
+    .v2-banner svg { flex: none; }
+    .v2-banner.ok { background: rgba(52,211,153,0.14); color: #6EE7B7; }
+    .v2-banner.todo { background: rgba(251,191,36,0.13); color: #FCD34D; }
+    .v2-act { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .v2-act-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .v2-btn-done { min-height: 68px; padding: 8px 12px; border: 0; border-radius: 16px; background: #34D399; color: #052E1B; font: inherit; font-size: 20px; font-weight: 800; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; cursor: pointer; }
+    .v2-btn-done small { font-size: 13px; font-weight: 700; }
+    .v2-btn-work, .v2-btn-prob { min-height: 58px; padding: 6px 8px; border-radius: 14px; background: transparent; font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .v2-btn-work { border: 2px solid #FBBF24; color: #FCD34D; }
+    .v2-btn-prob { border: 2px solid #F87171; color: #FCA5A5; }
+    .v2-qchips { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; margin-top: 4px; }
+    .v2-now-top .v2-qchips { margin-top: 0; justify-content: flex-end; }
+    .v2-who { font-size: 12px; font-weight: 700; color: #93C5FD; }
+    .v2-prob-line { margin: 0; padding: 8px 10px; border-radius: 10px; background: rgba(248,113,113,0.14); color: #FCA5A5; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+    .v2-setup { display: flex; flex-direction: column; gap: 14px; padding: 22px; }
+    .v2-setup-q { margin: 0; font-size: 17px; font-weight: 800; }
+    .v2-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .v2-tile { min-height: 60px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--border-strong); background: #17171D; color: var(--text); font: inherit; font-size: 15px; font-weight: 700; line-height: 1.3; cursor: pointer; text-align: center; overflow-wrap: anywhere; }
+    .v2-tile.bad { border-color: rgba(248,113,113,0.45); }
+    .v2-queue svg { flex: none; color: var(--text-muted); }
+    .v2-snack { position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 95; max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 10px 12px 10px 14px; border-radius: 14px; background: #F4F4F5; color: #0B0B0E; font-size: 15px; font-weight: 700; line-height: 1.3; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+    .v2-snack[hidden] { display: none; }
+    .v2-snack-tick { flex: none; width: 28px; height: 28px; border-radius: 50%; background: #15803D; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+    .v2-snack-undo { flex: none; min-height: 44px; padding: 0 14px; border-radius: 10px; border: 2px solid #0B0B0E; background: transparent; color: #0B0B0E; font: inherit; font-weight: 800; cursor: pointer; }
+    .v2-help { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+    .v2-help li { display: flex; align-items: center; gap: 14px; font-size: 17px; font-weight: 700; line-height: 1.35; }
+    .v2-help .v2-no { width: 42px; height: 42px; font-size: 17px; }
+    .v2-help .v2-no.ok { background: #34D399; } .v2-help .v2-no.bad { background: #F87171; }
+    .v2-install { display: flex; align-items: center; gap: 10px; }
+    .v2-rem-btns { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .v2-rem-btns a { text-decoration: none; text-align: center; }
+    .v2-tstatus { margin: 0 0 10px; padding: 8px 10px; border-radius: 10px; background: #1D1D24; font-size: 13px; overflow-wrap: anywhere; }
+    .v2-tstatus.late { background: rgba(248,113,113,0.14); color: #FCA5A5; }
+    .v2-count { flex: none; min-width: 28px; height: 28px; padding: 0 8px; border-radius: 999px; background: #26262E; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 800; }
+    .v2-teamlite { display: flex; flex-direction: column; gap: 10px; }
+    .v2-teamlite .v2-head { margin-bottom: 0; }
+    .v2-alert-btns { flex: none; display: flex; gap: 6px; }
+    .v2-input-big { min-height: 60px; font-size: 24px; font-weight: 800; text-align: center; }
+    .v2-work.big { zoom: 1.16; }
+    @media (max-width: 760px) { .v2-work > .section-tabs { display: none; } }
     .v2-board { flex: 1 1 100%; min-width: 0; }
     .v2-side { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
     .v2-side > .card { flex: 1 1 300px; min-width: 0; }
@@ -4541,11 +4588,12 @@ length_base[28] = 258;
       const idDay = (id) => { const n = Number(id); return n > 1e15 ? isoOf(new Date(n / 1000)) : null; };   // rows made in the app carry their time in the id
       const realName = (n) => { n = String(n || "").trim(); return n && n !== "Floor Staff" ? n : ""; };
       function v2People(day) {
-        const m = {}, get = (n) => (m[n] = m[n] || { name: n, moves: 0, sqft: 0, sheets: 0, signs: 0, logs: 0 });
-        (db.jobs || []).forEach((j) => (Array.isArray(j.moves) ? j.moves : []).forEach((x) => { if (x && x.d === day && realName(x.by)) get(realName(x.by)).moves++; }));
+        const m = {}, get = (n) => (m[n] = m[n] || { name: n, moves: 0, checks: 0, probs: 0, sqft: 0, sheets: 0, signs: 0, logs: 0 });
+        (db.jobs || []).forEach((j) => (Array.isArray(j.moves) ? j.moves : []).forEach((x) => { if (!x || x.d !== day || !realName(x.by)) return; const p = get(realName(x.by)); if (x.k === "w") p.checks++; else if (x.k === "p") p.probs++; else p.moves++; }));
         (db.tracker || []).forEach((l) => { if (l.log_date !== day || !realName(l.operator)) return; const p = get(realName(l.operator)); p.logs++; if (l.log_type === "Print") p.sqft += Number(l.sqft || 0); else p.sheets += Number(l.sheets || 0); });
         (db.schedule || []).forEach((r) => { if (r.installed_on === day && realName(r.installed_by)) get(realName(r.installed_by)).signs += Math.max(1, Number(r.qty) || 1); });
-        return Object.values(m).sort((a, b) => (b.moves + b.logs + b.signs) - (a.moves + a.logs + a.signs) || a.name.localeCompare(b.name));
+        const total = (p) => p.moves + p.checks + p.probs + p.logs + p.signs;
+        return Object.values(m).sort((a, b) => total(b) - total(a) || a.name.localeCompare(b.name));
       }
       function v2ActiveDays(name) {
         const set = new Set();
@@ -4563,10 +4611,11 @@ length_base[28] = 258;
         }
         return n;
       }
-      const lastTouch = (j) => j.stage_on || idDay(j.id);
+      const lastTouch = (j) => [j.stage_on, j.by_on].filter(Boolean).sort().pop() || idDay(j.id);   // last move or check-in, else the day it was made
       const v2Stale = () => (db.jobs || []).filter((j) => j.stage !== V2_DONE && lastTouch(j) && v2Diff(lastTouch(j)) <= -3);
       const stageSnap = () => { const m = {}; (db.jobs || []).forEach((j) => { m[String(j.id)] = j.stage; }); return m; };
       function v2Stamp(before) {
+        if (v2SkipStamp) { v2SkipStamp = false; return; }   // an undo is not a new move
         if (isReadOnly() || !actorSet()) return;
         const today = dayISO(0);
         let changed = false;
@@ -4575,7 +4624,7 @@ length_base[28] = 258;
           if (was === j.stage) return;
           if (was === undefined) { if (j.stage_on) return; j.stage_on = today; changed = true; return; }   // a new job
           j.stage_on = today;
-          j.moves = (Array.isArray(j.moves) ? j.moves : []).concat([{ d: today, by: db.actor.operator, to: j.stage }]).slice(-12);
+          j.moves = (Array.isArray(j.moves) ? j.moves : []).concat([{ d: today, by: db.actor.operator, to: j.stage }]).slice(-40);
           if (j.stage === V2_DONE && !j.done_on) j.done_on = today;
           changed = true;
         });
@@ -4622,6 +4671,7 @@ length_base[28] = 258;
             ${list.slice(0, 4).map((j) => { const d = v2Due(j); return `<button type="button" class="v2-job ${d.cls === "late" ? "is-late" : ""}" data-action="open-traveler" data-id="${esc(j.id)}">
               <span class="v2-job-top"><span class="tabular v2-code">${esc(j.job_code)}</span><span class="v2-chip ${d.cls}">${esc(d.text)}</span></span>
               <span class="v2-job-title">${esc(j.title)}</span>
+              ${j.problem || (j.by && j.by_on === today) ? `<span class="v2-qchips">${j.problem ? `<span class="v2-chip late">Problem</span>` : ""}${j.by && j.by_on === today ? `<span class="v2-who">${esc(j.by)}</span>` : ""}</span>` : ""}
               <span class="v2-job-foot"><span>${esc(j.client)}</span><span class="tabular">${j.sqft ? sqftOf(j.sqft) + " sq ft" : ""}</span></span>
             </button>`; }).join("")}
             ${list.length > 4 ? `<button type="button" class="v2-more" data-route="/jobs" data-jump-stage="${esc(st)}">+${list.length - 4} more</button>` : ""}
@@ -4630,6 +4680,7 @@ length_base[28] = 258;
         }).join("");
 
         const alerts = [];
+        db.jobs.filter((j) => j.problem && j.stage !== V2_DONE).slice(0, 3).forEach((j) => alerts.push({ dot: "late", title: `${j.job_code}: ${j.problem.t}`, note: `${j.problem.by} · ${j.stage}`, btn: `<span class="v2-alert-btns"><button type="button" class="btn btn-secondary btn-sm" data-action="open-traveler" data-id="${esc(j.id)}">Open</button>${isReadOnly() ? "" : `<button type="button" class="btn btn-ghost btn-sm" data-action="v2-solved" data-id="${esc(j.id)}">Solved</button>`}</span>` }));
         k.lateJobs.slice().sort(v2Order).slice(0, 2).forEach((j) => alerts.push({ dot: "late", title: `${j.job_code} is ${v2Due(j).text}`, note: `${j.stage} · ${j.client}`, btn: `<button type="button" class="btn btn-secondary btn-sm" data-action="open-traveler" data-id="${esc(j.id)}">Open</button>` }));
         const stale = v2Stale();
         if (stale.length) alerts.push({ dot: "soon", title: stale.length === 1 ? `${stale[0].job_code} has not moved for ${-v2Diff(lastTouch(stale[0]))} days` : `${stale.length} jobs not updated for 3 days or more`, note: stale.slice(0, 4).map((j) => j.job_code).join(", ") + (stale.length > 4 ? "…" : ""), btn: stale.length === 1 ? `<button type="button" class="btn btn-secondary btn-sm" data-action="open-traveler" data-id="${esc(stale[0].id)}">Open</button>` : `<a href="#jobs" data-route="/jobs" class="btn btn-secondary btn-sm">Jobs</a>` });
@@ -4685,7 +4736,7 @@ length_base[28] = 258;
               <span class="kpi-meta">This week: ${sqftOf(weekSq)} sq ft printed · ${weekOut} job${weekOut === 1 ? "" : "s"} dispatched${act.has(today) ? "" : " · log today to keep the run going"}</span>
             </div>
             <div class="card v2-team">${cardHead("Team today", `<span class="kpi-meta">${people.length} ${people.length === 1 ? "person" : "people"} updated</span>`)}
-              ${people.slice(0, 6).map((p, i) => `<div class="v2-person"><span class="v2-avatar">${esc(p.name.slice(0, 1).toUpperCase())}</span><div class="v2-grow"><strong>${esc(p.name)}${i === 0 && people.length > 1 ? ` <span class="v2-chip ok">Most updates</span>` : ""}</strong><span class="kpi-meta">${[p.moves ? `${p.moves} job${p.moves === 1 ? "" : "s"} moved` : "", p.sqft ? `${sqftOf(p.sqft)} sq ft printed` : "", p.sheets ? `${num(p.sheets)} sheets cut` : "", p.signs ? `${p.signs} sign${p.signs === 1 ? "" : "s"} installed` : ""].filter(Boolean).join(" · ") || "Logged work"}</span></div></div>`).join("") || `<p class="kpi-meta" style="margin:0;">No updates yet today. The first one starts the day.</p>`}
+              ${people.slice(0, 6).map((p, i) => `<div class="v2-person"><span class="v2-avatar">${esc(p.name.slice(0, 1).toUpperCase())}</span><div class="v2-grow"><strong>${esc(p.name)}${i === 0 && people.length > 1 ? ` <span class="v2-chip ok">Most updates</span>` : ""}</strong><span class="kpi-meta">${[p.moves ? `${p.moves} job${p.moves === 1 ? "" : "s"} moved` : "", p.sqft ? `${sqftOf(p.sqft)} sq ft printed` : "", p.sheets ? `${num(p.sheets)} sheets cut` : "", p.signs ? `${p.signs} sign${p.signs === 1 ? "" : "s"} installed` : "", p.checks ? `${p.checks} check-in${p.checks === 1 ? "" : "s"}` : "", p.probs ? `${p.probs} problem${p.probs === 1 ? "" : "s"} flagged` : ""].filter(Boolean).join(" · ") || "Logged work"}</span></div></div>`).join("") || `<p class="kpi-meta" style="margin:0;">No updates yet today. The first one starts the day.</p>`}
             </div>
             <div class="card v2-close ${doneN === 3 ? "all" : ""}">${cardHead("Close the day", `<span class="v2-chip ${doneN === 3 ? "ok" : ""}">${doneN} of 3</span>`)}
               ${checks.map((c) => `<div class="v2-check ${c.ok ? "ok" : ""}"><span class="v2-tick">${c.ok ? tick : ""}</span><span class="v2-grow">${esc(c.text)}</span>${c.ok ? "" : c.go}</div>`).join("")}
@@ -4726,48 +4777,6 @@ length_base[28] = 258;
         </div>`;
       }
 
-      // ---------- My work (phone first) ----------
-      const STATION_KEY = "fos_station";
-      const station = () => { let s = null; try { s = localStorage.getItem(STATION_KEY); } catch (_) {} return JOB_STAGES.includes(s) ? s : "All"; };
-      function v2MyWork() {
-        const st = station();
-        const list = db.jobs.filter((j) => j.stage !== V2_DONE && (st === "All" || j.stage === st)).sort(v2Order);
-        const now = list[0], rest = list.slice(1, 9);
-        const ro = isReadOnly();
-        const meName = realName(db.actor.operator);
-        const mine = v2People(dayISO(0)).find((p) => p.name === meName) || { moves: 0, sqft: 0, sheets: 0, signs: 0 };
-        const myStreak = meName ? v2Streak(v2ActiveDays(meName)) : 0;
-        const meStrip = meName ? `<div class="v2-me"><div><span class="v2-me-val tabular">${mine.moves}</span><span>jobs moved today</span></div><div><span class="v2-me-val tabular">${sqftOf(mine.sqft)}</span><span>sq ft logged</span></div><div><span class="v2-me-val tabular">${myStreak}</span><span>day streak</span></div></div>` : "";
-        const nameLine = actorSet() ? `${esc(db.actor.operator)} · ${esc(db.actor.shift)}` : `<button type="button" class="text-btn" data-action="v2-name">Tap to add your name</button>`;
-        let nowHtml = `<div class="card v2-now-empty"><strong>Nothing waiting${st === "All" ? "" : " in " + esc(st)}.</strong><span class="kpi-meta">New jobs show here as they reach your station.</span></div>`;
-        if (now) {
-          const d = v2Due(now), nxt = JOB_STAGES[JOB_STAGES.indexOf(now.stage) + 1];
-          const plan = (db.machinePlan || []).find((p) => Number(p.job_id) === Number(now.id) && p.status !== "Done");
-          const m = db.machines.find((x) => Number(x.id) === Number(plan ? plan.machine_id : now.machine_id));
-          const waited = lastTouch(now) ? -v2Diff(lastTouch(now)) : 0;
-          nowHtml = `<div class="card v2-now">
-            <div class="v2-now-top"><span class="v2-eyebrow v2-red">Now · ${esc(now.stage)}</span><span>${waited >= 3 ? `<span class="v2-chip soon">Waiting ${waited} days</span> ` : ""}<span class="v2-chip ${d.cls}">${esc(d.text)}</span></span></div>
-            <span class="v2-now-code tabular">${esc(now.job_code)}</span>
-            <span class="v2-now-title">${esc(now.title)}</span>
-            <span class="kpi-meta">${esc(now.client)}${now.priority && now.priority !== "Normal" ? " · " + esc(now.priority) : ""}</span>
-            <div class="v2-facts"><div><span>Machine</span><strong>${esc(m ? m.name : "—")}</strong></div><div><span>Material</span><strong>${esc(now.material || "—")}</strong></div><div><span>Size</span><strong class="tabular">${now.sqft ? sqftOf(now.sqft) + " sq ft" : "—"}</strong></div></div>
-            ${now.notes ? `<p class="v2-note-text">${esc(now.notes)}</p>` : ""}
-            ${ro ? "" : `<div class="v2-now-btns"><button type="button" class="btn btn-secondary btn-lg" data-action="v2-problem" data-id="${esc(now.id)}">Problem</button>${nxt ? `<button type="button" class="btn btn-primary btn-lg v2-grow" data-action="v2-done" data-id="${esc(now.id)}">Done · send to ${esc(nxt)}</button>` : ""}</div>`}
-            <button type="button" class="text-btn" data-action="open-traveler" data-id="${esc(now.id)}">Job ticket, artwork and files →</button>
-          </div>`;
-        }
-        return `<div class="page-wrap v2 v2-work">
-          <div class="v2-title"><div><div class="v2-eyebrow">${nameLine}</div><h1 class="page-title">My work</h1></div></div>
-          ${meStrip}
-          <div class="v2-stations" role="group" aria-label="My station">${["All", ...JOB_STAGES.filter((s) => s !== V2_DONE)].map((s) => `<button type="button" class="pill ${s === st ? "active" : ""}" aria-pressed="${s === st}" data-action="v2-station" data-station="${esc(s)}">${esc(s)}</button>`).join("")}</div>
-          <button type="button" class="v2-scan" data-action="v2-scan"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"></path><path d="M7 12h10"></path></svg>Scan a job ticket</button>
-          ${nowHtml}
-          ${rest.length ? `<div class="v2-head"><h2>Up next</h2><span class="kpi-meta">Rush first, then by due date</span></div>
-          ${rest.map((j, i) => { const d = v2Due(j); return `<button type="button" class="v2-queue" data-action="open-traveler" data-id="${esc(j.id)}"><span class="v2-qn tabular">${i + 2}</span><span class="v2-grow"><strong>${esc(j.job_code)} · ${esc(j.title)}</strong><span class="kpi-meta">${esc(j.client)}${st === "All" ? " · " + esc(j.stage) : ""} · <span class="v2-due-${d.cls || "plain"}">${esc(d.text)}</span></span></span></button>`; }).join("")}` : ""}
-          ${list.length > 9 ? `<a href="#jobs" data-route="/jobs" class="text-btn">${list.length - 9} more on the job board →</a>` : ""}
-        </div>`;
-      }
-
       let v2Stream = null;
       function v2StopScan() { if (v2Stream) { v2Stream.getTracks().forEach((t) => t.stop()); v2Stream = null; } }
       async function v2Scan() {
@@ -4777,8 +4786,8 @@ length_base[28] = 258;
           return (db.jobs || []).find((j) => (id && String(j.id) === id) || String(j.job_code).toLowerCase() === String(text || "").trim().toLowerCase());
         };
         const live = "BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
-        openModal("Scan a job ticket", `${live ? `<video id="v2-cam" class="v2-cam" playsinline muted></video><p class="kpi-meta">Point at the QR code on the job ticket.</p>` : `<p class="kpi-meta" style="margin-top:0;">Open your phone's camera and point it at the QR code on the ticket, or type the job number:</p>`}
-          <form id="v2-find" class="v2-find"><label class="sr-only" for="v2-find-code">Job number</label><input id="v2-find-code" class="input" list="v2-codes" autocomplete="off" placeholder="Job number" /><datalist id="v2-codes">${db.jobs.slice(0, 300).map((j) => `<option value="${esc(j.job_code)}">`).join("")}</datalist><button type="submit" class="btn btn-primary">Open</button></form>`);
+        openModal(T("scan"), `${live ? `<video id="v2-cam" class="v2-cam" playsinline muted></video><p class="kpi-meta">${esc(T("scanHint"))}</p>` : `<p class="kpi-meta" style="margin-top:0;">${esc(T("scanType"))}</p>`}
+          <form id="v2-find" class="v2-find"><label class="sr-only" for="v2-find-code">${esc(T("jobNo"))}</label><input id="v2-find-code" class="input" list="v2-codes" autocomplete="off" placeholder="${esc(T("jobNo"))}" /><datalist id="v2-codes">${db.jobs.slice(0, 300).map((j) => `<option value="${esc(j.job_code)}">`).join("")}</datalist><button type="submit" class="btn btn-primary">${esc(T("open"))}</button></form>`);
         const f = document.getElementById("v2-find");
         if (f) f.addEventListener("submit", (e) => { e.preventDefault(); e.stopPropagation(); const j = findJob(document.getElementById("v2-find-code").value); if (j) { v2StopScan(); openTraveler(j); } else toast("No job with that number", "error"); });
         if (!live) return;
@@ -4938,27 +4947,15 @@ length_base[28] = 258;
       }
 
       WEB.v2Click = (a, act) => {
-        if (a === "v2-station") { try { localStorage.setItem(STATION_KEY, act.getAttribute("data-station")); } catch (_) {} render(); return true; }
+        if (v2FloorClick(a, act)) return true;
         if (a === "v2-scan") { v2Scan(); return true; }
-        if (a === "v2-name") { openOperatorModal(true); return true; }
-        if (a === "v2-done") {
-          const j = db.jobs.find((x) => String(x.id) === act.getAttribute("data-id")), nxt = j && JOB_STAGES[JOB_STAGES.indexOf(j.stage) + 1];
-          if (j && nxt) {
-            const was = j.stage, type = was === "Print" ? "Print" : was === "Cut / Route" ? "Cut" : null, n = type === "Print" ? Number(j.sqft || 0) : Number(j.sheets || 0);
-            j.stage = nxt; if (nxt === V2_DONE && !j.done_on) j.done_on = dayISO(0);
-            addActivity("jobs", `${j.job_code} done · sent to ${nxt}`); toast(`${j.job_code} → ${nxt}`); render();
-            if (type && n > 0 && !db.tracker.some((l) => l.job_code === j.job_code && l.log_date === dayISO(0) && l.log_type === type))
-              openModal(type === "Print" ? "Log the print?" : "Log the cut?", `<div class="field"><label for="v2-log-n">${type === "Print" ? "Sq ft printed" : "Sheets cut"} for ${esc(j.job_code)}</label><input id="v2-log-n" class="input" type="number" min="0" step="any" inputmode="decimal" value="${esc(n)}" /></div>
-                <p class="kpi-meta">One tap adds it to today's numbers.</p>
-                <div class="modal-footer"><button type="button" class="btn btn-ghost" data-action="close-modal">Skip</button><button type="button" class="btn btn-primary" data-action="v2-log-go" data-id="${esc(j.id)}" data-type="${type}">Log it</button></div>`);
-          }
-          return true;
-        }
         if (a === "v2-log-go") {
           const j = db.jobs.find((x) => String(x.id) === act.getAttribute("data-id")), type = act.getAttribute("data-type"), n = Number((document.getElementById("v2-log-n") || {}).value || 0);
           if (j && n > 0) {
-            db.tracker.unshift({ id: newId(), log_date: dayISO(0), shift: db.actor.shift, operator: db.actor.operator, job_code: j.job_code, log_type: type, sqft: type === "Print" ? n : 0, sheets: type === "Cut" ? n : 0, stock_name: j.material || "", stock_delta: 0, file_ref: "", notes: "Logged from My work" });
-            addActivity("tracker", `Logged ${type} (${type === "Print" ? n + " sq ft" : n + " sheets"}) for ${j.job_code}`); toast(type === "Print" ? `${n} sq ft logged` : `${n} sheets logged`);
+            const lid = newId();
+            if (v2Undo && v2Undo.id === String(j.id)) v2Undo.logId = lid;
+            db.tracker.unshift({ id: lid, log_date: dayISO(0), shift: db.actor.shift, operator: db.actor.operator, job_code: j.job_code, log_type: type, sqft: type === "Print" ? n : 0, sheets: type === "Cut" ? n : 0, stock_name: j.material || "", stock_delta: 0, file_ref: "", notes: "Logged from My work" });
+            addActivity("tracker", `Logged ${type} (${type === "Print" ? n + " sq ft" : n + " sheets"}) for ${j.job_code}`); toast(`${T("logged")}: ${type === "Print" ? n + " sq ft" : n + " sheets"}`);
           }
           closeModal(); render();
           return true;
@@ -4970,24 +4967,9 @@ length_base[28] = 258;
             `Printed: ${sqftOf(k.sqftPrintedToday)} of ${sqftOf(cfg().printTarget)} sq ft (${Math.round((k.sqftPrintedToday / Math.max(1, cfg().printTarget)) * 100)}%)`,
             `Cut: ${num(k.sheetsCutToday)} sheets`, `Jobs moved: ${moved} · Dispatched: ${out}`,
             k.lateJobs.length ? `Late: ${k.lateJobs.map((j) => j.job_code).join(", ")}` : "Late: none"];
-          if (people.length) lines.push("Team: " + people.slice(0, 8).map((p) => `${p.name} (${[p.moves ? p.moves + " moved" : "", p.sqft ? sqftOf(p.sqft) + " sq ft" : "", p.sheets ? num(p.sheets) + " sheets" : "", p.signs ? p.signs + " signs" : ""].filter(Boolean).join(", ") || "logged"})`).join(" · "));
+          if (people.length) lines.push("Team: " + people.slice(0, 8).map((p) => `${p.name} (${[p.moves ? p.moves + " moved" : "", p.sqft ? sqftOf(p.sqft) + " sq ft" : "", p.sheets ? num(p.sheets) + " sheets" : "", p.signs ? p.signs + " signs" : ""].filter(Boolean).join(", ") || "updated"})`).join(" · "));
           lines.push(`Logging streak: ${v2Streak(v2ActiveDays())} working days`);
           try { Promise.resolve(navigator.clipboard.writeText(lines.join("\n"))).then(() => toast("Copied. Paste it into the team WhatsApp group"), () => toast("Could not copy", "error")); } catch (_) { toast("Could not copy", "error"); }
-          return true;
-        }
-        if (a === "v2-problem") {
-          const j = db.jobs.find((x) => String(x.id) === act.getAttribute("data-id"));
-          if (!j) return true;
-          openModal(`Problem · ${j.job_code}`, `<div class="field"><label for="v2-prob">What is wrong?</label><textarea id="v2-prob" class="input" rows="3" maxlength="300" placeholder="e.g. Media jammed, colour off, file missing"></textarea></div>
-            <p class="kpi-meta">This goes to the shift notes as urgent, so the supervisor sees it on Today.</p>
-            <div class="modal-footer"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="button" class="btn btn-primary" data-action="v2-problem-go" data-id="${esc(j.id)}">Send</button></div>`);
-          return true;
-        }
-        if (a === "v2-problem-go") {
-          const j = db.jobs.find((x) => String(x.id) === act.getAttribute("data-id")), msg = String((document.getElementById("v2-prob") || {}).value || "").trim();
-          if (!msg) { toast("Write what is wrong first", "error"); return true; }
-          db.handover.unshift({ id: newId(), shift: db.actor.shift, author: db.actor.operator, priority: "Urgent", message: `${j ? j.job_code + ": " : ""}${msg}`, acked: false });
-          addActivity("handover", `Problem on ${j ? j.job_code : "a job"}: ${msg.slice(0, 60)}`); closeModal(); toast("Sent to the shift notes"); render();
           return true;
         }
         if (a === "v2-open-signage") { v2Proj = act.getAttribute("data-project"); v2Floor = "All"; ui.route = "/signage"; setHash(); render(); window.scrollTo({ top: 0 }); return true; }
@@ -5046,9 +5028,339 @@ length_base[28] = 258;
             updateChrome();
             const main = document.getElementById("main-content");
             main.innerHTML = ui.route === "/overview" ? v2Today() : ui.route === "/my-work" ? v2MyWork() : v2Signage();
+            v2AfterRender();
             return;
           }
           baseV();
+        };
+      }
+      // ---------- My work: made for everyone on the floor (big buttons, own language, undo) ----------
+      const STATION_KEY = "fos_station", LANG_KEY = "fos_lang", BIG_KEY = "fos_big", HELP_KEY = "fos_help_seen", INSTALL_KEY = "fos_install_x";
+      const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+      const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+      const station = () => { const s = lsGet(STATION_KEY); return JOB_STAGES.includes(s) ? s : "All"; };
+      const LANGS = [["en", "English"], ["te", "తెలుగు"], ["hi", "हिंदी"]];
+      const lang = () => { const l = lsGet(LANG_KEY); return LANGS.some((x) => x[0] === l) ? l : "en"; };
+      // Each line: English, Telugu, Hindi. Stage names (Print, Finish…) stay as printed on the job tickets.
+      const STR = {
+        welcome: ["Welcome", "స్వాగతం", "स्वागत है"],
+        hi: ["Hi {name}", "నమస్తే {name}", "नमस्ते {name}"],
+        tapName: ["Tap your name", "మీ పేరు నొక్కండి", "अपना नाम चुनें"],
+        typeName: ["Or type your name", "లేదా మీ పేరు టైప్ చేయండి", "या अपना नाम लिखें"],
+        start: ["Start", "మొదలుపెట్టండి", "शुरू करें"],
+        whereWork: ["Where do you work?", "మీరు ఎక్కడ పని చేస్తారు?", "आप कहाँ काम करते हैं?"],
+        allAreas: ["All areas", "అన్ని విభాగాలు", "सभी विभाग"],
+        all: ["All", "అన్నీ", "सभी"],
+        myWork: ["My work", "నా పని", "मेरा काम"],
+        myArea: ["My work area", "నా పని విభాగం", "मेरा विभाग"],
+        goodWork: ["Good work! You have updated today.", "బాగా చేశారు! ఈ రోజు అప్‌డేట్ చేశారు.", "बहुत बढ़िया! आज अपडेट हो गया।"],
+        noUpdate: ["No update yet today. Tap a job below.", "ఈ రోజు ఇంకా అప్‌డేట్ చేయలేదు. కింద ఉన్న జాబ్‌ను నొక్కండి.", "आज अभी तक कोई अपडेट नहीं। नीचे किसी जॉब पर टैप करें।"],
+        updatesToday: ["updates today", "ఈ రోజు అప్‌డేట్‌లు", "आज के अपडेट"],
+        sqftLogged: ["sq ft logged", "చదరపు అడుగులు", "वर्ग फुट दर्ज"],
+        dayStreak: ["day streak", "వరుస రోజులు", "लगातार दिन"],
+        scan: ["Scan a job ticket", "జాబ్ టికెట్ స్కాన్ చేయండి", "जॉब टिकट स्कैन करें"],
+        scanHint: ["Point at the QR code on the job ticket.", "టికెట్‌పై ఉన్న QR కోడ్‌ను కెమెరాకు చూపండి.", "टिकट के QR कोड पर कैमरा रखें।"],
+        scanType: ["Open your phone's camera and point it at the QR code on the ticket, or type the job number:", "ఫోన్ కెమెరాతో టికెట్ QR కోడ్ స్కాన్ చేయండి, లేదా జాబ్ నంబర్ టైప్ చేయండి:", "फ़ोन के कैमरे से टिकट का QR कोड स्कैन करें, या जॉब नंबर लिखें:"],
+        jobNo: ["Job number", "జాబ్ నంబర్", "जॉब नंबर"],
+        open: ["Open", "తెరవండి", "खोलें"],
+        done: ["Done", "పూర్తయింది", "हो गया"],
+        next: ["next: {stage}", "తర్వాత: {stage}", "अगला: {stage}"],
+        working: ["Working on it", "పని జరుగుతోంది", "काम चल रहा है"],
+        problem: ["Problem", "సమస్య", "समस्या"],
+        ticket: ["Job ticket and artwork", "జాబ్ టికెట్, ఆర్ట్‌వర్క్", "जॉब टिकट और आर्टवर्क"],
+        nothing: ["No jobs waiting here.", "ఇక్కడ జాబ్‌లు ఏమీ లేవు.", "यहाँ कोई जॉब नहीं है।"],
+        today: ["Today", "ఈ రోజు", "आज"],
+        tomorrow: ["Tomorrow", "రేపు", "कल"],
+        late: ["{n} days late", "{n} రోజులు ఆలస్యం", "{n} दिन देर"],
+        waiting: ["Waiting {n} days", "{n} రోజులుగా ఆగి ఉంది", "{n} दिन से रुका है"],
+        onIt: ["{name} is on it", "{name} చేస్తున్నారు", "{name} कर रहे हैं"],
+        machine: ["Machine", "మెషిన్", "मशीन"],
+        material: ["Material", "మెటీరియల్", "मटीरियल"],
+        size: ["Size", "సైజు", "साइज़"],
+        movedTo: ["{code} sent to {stage}", "{code} {stage} కు పంపాం", "{code} {stage} को भेजा"],
+        undo: ["Undo", "వెనక్కి తీసుకోండి", "वापस लें"],
+        undone: ["Put back", "వెనక్కి తీసుకున్నాం", "वापस ले लिया"],
+        markedWorking: ["Noted: you are working on {code}", "{code} పై మీరు పని చేస్తున్నారు", "{code} पर आप काम कर रहे हैं"],
+        whatWrong: ["What is the problem?", "సమస్య ఏమిటి?", "क्या समस्या है?"],
+        p1: ["Material finished", "మెటీరియల్ అయిపోయింది", "मटीरियल खत्म"],
+        p2: ["Machine stopped", "మెషిన్ ఆగిపోయింది", "मशीन बंद है"],
+        p3: ["File or artwork problem", "ఫైల్ లేదా ఆర్ట్‌వర్క్ సమస్య", "फ़ाइल या आर्टवर्क की समस्या"],
+        p4: ["Colour or print not right", "రంగు లేదా ప్రింట్ సరిగా లేదు", "रंग या प्रिंट सही नहीं"],
+        p5: ["Waiting for approval", "అప్రూవల్ కోసం ఆగి ఉంది", "अप्रूवल का इंतज़ार"],
+        p6: ["Need help", "సహాయం కావాలి", "मदद चाहिए"],
+        other: ["Something else? Type it here", "వేరే సమస్యా? ఇక్కడ టైప్ చేయండి", "कुछ और? यहाँ लिखें"],
+        send: ["Send", "పంపండి", "भेजें"],
+        cancel: ["Cancel", "వద్దు", "रद्द करें"],
+        sent: ["Supervisor informed", "సూపర్‌వైజర్‌కు తెలియజేశాం", "सुपरवाइज़र को बता दिया"],
+        writeFirst: ["Tap a reason or type the problem", "కారణం నొక్కండి లేదా సమస్య టైప్ చేయండి", "कारण चुनें या समस्या लिखें"],
+        logPrintQ: ["Log the print?", "ప్రింట్ నమోదు చేయాలా?", "प्रिंट दर्ज करें?"],
+        logCutQ: ["Log the cut?", "కటింగ్ నమోదు చేయాలా?", "कटिंग दर्ज करें?"],
+        sqftPrinted: ["Sq ft printed", "ప్రింట్ అయిన చదరపు అడుగులు", "प्रिंट हुए वर्ग फुट"],
+        sheetsCut: ["Sheets cut", "కట్ చేసిన షీట్లు", "कटी हुई शीट"],
+        logIt: ["Log it", "నమోదు చేయండి", "दर्ज करें"],
+        skip: ["Skip", "వదిలేయండి", "छोड़ें"],
+        logged: ["Logged", "నమోదైంది", "दर्ज हो गया"],
+        teamToday: ["Team today", "ఈ రోజు టీమ్", "आज की टीम"],
+        helpTitle: ["How to use", "ఎలా వాడాలి", "कैसे इस्तेमाल करें"],
+        help1: ["Tap your job", "మీ జాబ్‌ను నొక్కండి", "अपने जॉब पर टैप करें"],
+        help2: ["Tap Done when it is finished", "పని పూర్తయ్యాక ‘పూర్తయింది’ నొక్కండి", "काम पूरा होने पर ‘हो गया’ दबाएँ"],
+        help3: ["Tap Problem if you are stuck", "ఇబ్బంది ఉంటే ‘సమస్య’ నొక్కండి", "दिक्कत हो तो ‘समस्या’ दबाएँ"],
+        okStart: ["OK, start", "సరే, మొదలుపెడదాం", "ठीक है, शुरू करें"],
+        bigText: ["Bigger text", "పెద్ద అక్షరాలు", "बड़े अक्षर"],
+        addHome: ["Add Factory OS to your home screen", "Factory OS ను హోమ్ స్క్రీన్‌కు జోడించండి", "Factory OS को होम स्क्रीन पर जोड़ें"],
+        add: ["Add", "జోడించు", "जोड़ें"],
+        iosHint: ["Tap the Share button, then Add to Home Screen", "Share బటన్ నొక్కి, Add to Home Screen ఎంచుకోండి", "Share बटन दबाएँ, फिर Add to Home Screen चुनें"],
+        reminder: ["Daily reminder on my phone", "నా ఫోన్‌లో రోజూ రిమైండర్", "मेरे फ़ोन पर रोज़ का रिमाइंडर"],
+        remindTime: ["Remind me at", "ఈ సమయానికి గుర్తు చేయి", "इस समय याद दिलाएँ"],
+        more: ["{n} more on the job board", "జాబ్ బోర్డ్‌లో ఇంకా {n}", "जॉब बोर्ड पर {n} और"],
+      };
+      const T = (k, v) => {
+        const row = STR[k] || [k], i = lang() === "te" ? 1 : lang() === "hi" ? 2 : 0;
+        let s = row[i] || row[0];
+        if (v) Object.keys(v).forEach((x) => { s = s.split("{" + x + "}").join(String(v[x])); });
+        return s;
+      };
+      const PROBLEMS = ["p1", "p2", "p3", "p4", "p5", "p6"];
+      const TICK = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"></path></svg>';
+      ["v2-working", "v2-undo", "v2-solved"].forEach((a) => MUTATING.add(a));
+
+      let v2OpenId = null, v2NewUser = false, v2Install = null, v2Undo = null, v2SnackTimer = null, v2SkipStamp = false;
+      window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); v2Install = e; if (ui.route === "/my-work") render(); });
+      // A phone that opens the plain link lands on My work. The owner's phone keeps Today.
+      if (!location.hash && window.matchMedia && window.matchMedia("(max-width: 760px)").matches && !(WEB && WEB.owner)) ui.route = "/my-work";
+
+      const isBig = () => lsGet(BIG_KEY) === "1";
+      const dueText = (j) => {
+        const n = v2Diff(j.due_date), d = v2Due(j);
+        if (lang() === "en" || n === null || j.stage === V2_DONE) return d.text;
+        if (n < 0) return T("late", { n: -n });
+        if (n === 0) return T("today");
+        if (n === 1) return T("tomorrow");
+        return v2Day(j.due_date).toLocaleDateString(lang() + "-IN", { weekday: "short", day: "numeric" });
+      };
+      const toolsRow = () => `<div class="v2-tools no-print"><div class="v2-lang" role="group" aria-label="Language">${LANGS.map((l) => `<button type="button" class="${l[0] === lang() ? "active" : ""}" aria-pressed="${l[0] === lang()}" data-action="v2-lang" data-lang="${l[0]}">${l[1]}</button>`).join("")}</div><span class="v2-grow"></span><button type="button" class="v2-tool ${isBig() ? "active" : ""}" aria-pressed="${isBig()}" aria-label="${esc(T("bigText"))}" data-action="v2-big">A+</button><button type="button" class="v2-tool" aria-label="${esc(T("helpTitle"))}" data-action="v2-help">?</button></div>`;
+
+      function v2Setup(step) {
+        const wrap = `<div class="page-wrap v2 v2-work${isBig() ? " big" : ""}">${toolsRow()}<div class="card v2-setup">`;
+        if (step === "name") {
+          const names = knownPeople().map(realName).filter(Boolean).slice(0, 12);
+          return `${wrap}<h1 class="page-title">${esc(T("welcome"))}</h1>
+            ${names.length ? `<p class="v2-setup-q">${esc(T("tapName"))}</p><div class="v2-tiles">${names.map((n) => `<button type="button" class="v2-tile" data-action="v2-setup-name" data-name="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}
+            <form id="v2-setup-form" class="v2-find"><label class="sr-only" for="v2-setup-name">${esc(T("typeName"))}</label><input id="v2-setup-name" class="input" maxlength="40" autocomplete="off" placeholder="${esc(T("typeName"))}" /><button type="submit" class="btn btn-primary">${esc(T("start"))}</button></form>
+          </div></div>`;
+        }
+        return `${wrap}<h1 class="page-title">${esc(T("hi", { name: db.actor.operator }))}</h1>
+          <p class="v2-setup-q">${esc(T("whereWork"))}</p>
+          <div class="v2-tiles">${["All", ...JOB_STAGES.filter((s) => s !== V2_DONE)].map((s) => `<button type="button" class="v2-tile" data-action="v2-station" data-station="${esc(s)}">${esc(s === "All" ? T("allAreas") : s)}</button>`).join("")}</div>
+        </div></div>`;
+      }
+      function v2SetName(raw) {
+        const name = String(raw || "").trim().slice(0, 40);
+        if (!name) return;
+        db.actor = { operator: name, shift: db.actor.shift || SHIFTS[0], set: true };
+        saveLocal(); v2NewUser = true; render();
+      }
+      function v2AfterRender() {
+        const f = document.getElementById("v2-setup-form");
+        if (f) f.addEventListener("submit", (e) => { e.preventDefault(); e.stopPropagation(); v2SetName(document.getElementById("v2-setup-name").value); });
+      }
+
+      function v2MyWork() {
+        const ro = isReadOnly();
+        if (!ro && !actorSet()) return v2Setup("name");
+        if (!ro && lsGet(STATION_KEY) === null) return v2Setup("area");
+        const st = station(), today = dayISO(0), meName = realName(db.actor.operator);
+        const list = db.jobs.filter((j) => j.stage !== V2_DONE && (st === "All" || j.stage === st)).sort(v2Order);
+        const shown = list.slice(0, 30);
+        if (!shown.some((j) => String(j.id) === v2OpenId)) v2OpenId = shown.length ? String(shown[0].id) : null;
+        const people = v2People(today);
+        const mine = people.find((p) => p.name === meName) || { moves: 0, checks: 0, probs: 0, logs: 0, signs: 0, sqft: 0 };
+        const updates = mine.moves + mine.checks + mine.probs + mine.logs + mine.signs;
+        const myStreak = meName ? v2Streak(v2ActiveDays(meName)) : 0;
+        const card = (j, i) => {
+          const open = String(j.id) === v2OpenId, d = v2Due(j), nxt = JOB_STAGES[JOB_STAGES.indexOf(j.stage) + 1];
+          const waited = lastTouch(j) ? -v2Diff(lastTouch(j)) : 0;
+          const chips = `${j.problem ? `<span class="v2-chip late">${esc(T("problem"))}</span>` : ""}${waited >= 3 ? `<span class="v2-chip soon">${esc(T("waiting", { n: waited }))}</span>` : ""}<span class="v2-chip ${d.cls}">${esc(dueText(j))}</span>`;
+          const who = j.by && j.by_on === today ? `<span class="v2-who">${esc(T("onIt", { name: j.by }))}</span>` : "";
+          if (!open) return `<button type="button" class="v2-queue" data-action="v2-pick" data-id="${esc(j.id)}" aria-expanded="false"><span class="v2-qn tabular">${i + 1}</span><span class="v2-grow"><strong>${esc(j.job_code)} · ${esc(j.title)}</strong><span class="kpi-meta">${esc(j.client)}${st === "All" ? " · " + esc(j.stage) : ""}</span><span class="v2-qchips">${chips}${who}</span></span><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 9l6 6 6-6"></path></svg></button>`;
+          const plan = (db.machinePlan || []).find((p) => Number(p.job_id) === Number(j.id) && p.status !== "Done");
+          const m = db.machines.find((x) => Number(x.id) === Number(plan ? plan.machine_id : j.machine_id));
+          return `<div class="card v2-now">
+            <div class="v2-now-top"><span class="v2-eyebrow v2-red">${esc(j.stage)}</span><span class="v2-qchips">${chips}</span></div>
+            <span class="v2-now-code tabular">${esc(j.job_code)}</span>
+            <span class="v2-now-title">${esc(j.title)}</span>
+            <span class="kpi-meta">${esc(j.client)}${j.priority && j.priority !== "Normal" ? " · " + esc(j.priority) : ""}</span>
+            ${j.problem ? `<p class="v2-prob-line">${esc(j.problem.t)} · ${esc(j.problem.by)}</p>` : ""}${who}
+            <div class="v2-facts"><div><span>${esc(T("machine"))}</span><strong>${esc(m ? m.name : "—")}</strong></div><div><span>${esc(T("material"))}</span><strong>${esc(j.material || "—")}</strong></div><div><span>${esc(T("size"))}</span><strong class="tabular">${j.sqft ? sqftOf(j.sqft) + " sq ft" : "—"}</strong></div></div>
+            ${j.notes ? `<p class="v2-note-text">${esc(j.notes)}</p>` : ""}
+            ${ro ? "" : `<div class="v2-act">
+              ${nxt ? `<button type="button" class="v2-btn-done" data-action="v2-done" data-id="${esc(j.id)}">${TICK}<span>${esc(T("done"))}</span><small>${esc(T("next", { stage: nxt }))}</small></button>` : ""}
+              <div class="v2-act-row"><button type="button" class="v2-btn-work" data-action="v2-working" data-id="${esc(j.id)}">${esc(T("working"))}</button><button type="button" class="v2-btn-prob" data-action="v2-problem" data-id="${esc(j.id)}">${esc(T("problem"))}</button></div>
+            </div>`}
+            <button type="button" class="text-btn" data-action="open-traveler" data-id="${esc(j.id)}">${esc(T("ticket"))} →</button>
+          </div>`;
+        };
+        const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+        const ios = /iphone|ipad|ipod/i.test(navigator.userAgent || "");
+        const install = !standalone && !lsGet(INSTALL_KEY) && (v2Install || ios)
+          ? `<div class="card v2-install no-print"><div class="v2-grow"><strong>${esc(T("addHome"))}</strong>${v2Install ? "" : `<span class="kpi-meta">${esc(T("iosHint"))}</span>`}</div>${v2Install ? `<button type="button" class="btn btn-primary" data-action="v2-install">${esc(T("add"))}</button>` : ""}<button type="button" class="icon-btn" data-action="v2-install-x" aria-label="Close">×</button></div>` : "";
+        const total = (p) => p.moves + p.checks + p.probs + p.logs + p.signs;
+        return `<div class="page-wrap v2 v2-work${isBig() ? " big" : ""}">
+          ${toolsRow()}
+          <div class="v2-title"><div><div class="v2-eyebrow">${ro ? "" : esc(T("hi", { name: db.actor.operator }))}</div><h1 class="page-title">${esc(T("myWork"))}</h1></div></div>
+          ${ro ? "" : `<div class="v2-banner ${updates ? "ok" : "todo"}">${updates ? TICK : ""}<span>${esc(T(updates ? "goodWork" : "noUpdate"))}</span></div>
+          <div class="v2-me"><div><span class="v2-me-val tabular">${updates}</span><span>${esc(T("updatesToday"))}</span></div><div><span class="v2-me-val tabular">${sqftOf(mine.sqft)}</span><span>${esc(T("sqftLogged"))}</span></div><div><span class="v2-me-val tabular">${myStreak}</span><span>${esc(T("dayStreak"))}</span></div></div>`}
+          <button type="button" class="v2-scan" data-action="v2-scan"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"></path><path d="M7 12h10"></path></svg>${esc(T("scan"))}</button>
+          <div><div class="v2-eyebrow" style="margin-bottom:8px;">${esc(T("myArea"))}</div><div class="v2-stations" role="group" aria-label="${esc(T("myArea"))}">${["All", ...JOB_STAGES.filter((s) => s !== V2_DONE)].map((s) => `<button type="button" class="pill ${s === st ? "active" : ""}" aria-pressed="${s === st}" data-action="v2-station" data-station="${esc(s)}">${esc(s === "All" ? T("all") : s)}</button>`).join("")}</div></div>
+          ${shown.map(card).join("") || `<div class="card v2-now-empty"><strong>${esc(T("nothing"))}</strong></div>`}
+          ${list.length > 30 ? `<a href="#jobs" data-route="/jobs" class="text-btn">${esc(T("more", { n: list.length - 30 }))} →</a>` : ""}
+          ${people.length ? `<div class="card v2-teamlite"><div class="v2-head"><h2>${esc(T("teamToday"))}</h2></div>${people.slice(0, 5).map((p) => `<div class="v2-person"><span class="v2-avatar">${esc(p.name.slice(0, 1).toUpperCase())}</span><strong class="v2-grow">${esc(p.name)}</strong><span class="v2-count tabular">${total(p)}</span></div>`).join("")}</div>` : ""}
+          ${install}
+          ${ro ? "" : `<button type="button" class="btn btn-secondary btn-block no-print" data-action="v2-remind">${esc(T("reminder"))}</button>`}
+        </div>`;
+      }
+
+      function v2Snack(text, undo) {
+        let el = document.getElementById("v2-snack");
+        if (!el) { el = document.createElement("div"); el.id = "v2-snack"; el.className = "v2-snack no-print"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+        el.innerHTML = `<span class="v2-snack-tick">${TICK}</span><span class="v2-grow">${esc(text)}</span>${undo ? `<button type="button" class="v2-snack-undo" data-action="v2-undo">${esc(T("undo"))}</button>` : ""}`;
+        el.hidden = false;
+        clearTimeout(v2SnackTimer);
+        v2SnackTimer = setTimeout(() => { el.hidden = true; v2Undo = null; }, 8000);
+      }
+      function v2Help() {
+        lsSet(HELP_KEY, "1");
+        openModal(T("helpTitle"), `<ol class="v2-help"><li><span class="v2-no">1</span><span>${esc(T("help1"))}</span></li><li><span class="v2-no ok">2</span><span>${esc(T("help2"))}</span></li><li><span class="v2-no bad">3</span><span>${esc(T("help3"))}</span></li></ol>
+          <div class="modal-footer"><button type="button" class="btn btn-primary btn-lg btn-block" data-action="close-modal">${esc(T("okStart"))}</button></div>`);
+      }
+      function v2RemindLinks(hour) {
+        const p2 = (n) => String(n).padStart(2, "0");
+        const stamp = (x) => `${x.getFullYear()}${p2(x.getMonth() + 1)}${p2(x.getDate())}T${p2(x.getHours())}${p2(x.getMinutes())}00`;
+        const d = new Date(); d.setHours(hour, 0, 0, 0); if (d < new Date()) d.setDate(d.getDate() + 1);
+        const end = new Date(d.getTime() + 10 * 60000), url = location.origin + location.pathname + "#my-work";   // no team key in the reminder: this phone already has it
+        const rule = "RRULE:FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR,SA";
+        let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (_) {}
+        const g = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("Update Factory OS") + "&details=" + encodeURIComponent("Open Factory OS and update your jobs: " + url)
+          + "&dates=" + stamp(d) + "/" + stamp(end) + (tz ? "&ctz=" + encodeURIComponent(tz) : "") + "&recur=" + encodeURIComponent(rule);
+        const now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+        const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Tactile Artworks//Factory OS//EN", "BEGIN:VEVENT", "UID:factory-os-daily-" + hour + "@tactile", "DTSTAMP:" + now, "DTSTART:" + stamp(d), "DURATION:PT10M", rule,
+          "SUMMARY:Update Factory OS", "DESCRIPTION:Open Factory OS and update your jobs.", "URL:" + url, "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Update Factory OS", "TRIGGER:PT0M", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join(String.fromCharCode(13, 10));
+        return { g, ics };
+      }
+      function v2Remind() {
+        const hours = [[13, "1 pm"], [17, "5 pm"], [18, "6 pm"], [19, "7 pm"], [21, "9 pm"]];
+        openModal(T("reminder"), `<div class="field"><label for="v2-rem-hour">${esc(T("remindTime"))}</label><select id="v2-rem-hour" class="select">${hours.map((h) => `<option value="${h[0]}" ${h[0] === 18 ? "selected" : ""}>${h[1]}</option>`).join("")}</select></div>
+          <p class="kpi-meta">Monday to Saturday. It is saved in your phone's calendar, which rings at that time.</p>
+          <div class="v2-rem-btns"><a id="v2-rem-g" class="btn btn-primary btn-lg btn-block" target="_blank" rel="noopener noreferrer" href="#">Google Calendar (Android)</a><a id="v2-rem-ics" class="btn btn-secondary btn-lg btn-block" download="factory-os-reminder.ics" href="#">iPhone or other calendar</a></div>
+          <div class="modal-footer"><button type="button" class="btn btn-ghost" data-action="close-modal">${esc(T("cancel"))}</button></div>`);
+        let blobUrl = null;
+        const set = () => {
+          const sel = document.getElementById("v2-rem-hour"), g = document.getElementById("v2-rem-g"), i = document.getElementById("v2-rem-ics");
+          if (!sel || !g || !i) return;
+          const l = v2RemindLinks(Number(sel.value) || 18);
+          g.href = l.g;
+          try { if (blobUrl) URL.revokeObjectURL(blobUrl); blobUrl = URL.createObjectURL(new Blob([l.ics], { type: "text/calendar" })); i.href = blobUrl; } catch (_) { i.href = "data:text/calendar;charset=utf-8," + encodeURIComponent(l.ics); }
+        };
+        set();
+        const sel = document.getElementById("v2-rem-hour");
+        if (sel) sel.addEventListener("change", set);
+      }
+
+      function v2FloorClick(a, act) {
+        const jobOf = () => db.jobs.find((x) => String(x.id) === act.getAttribute("data-id"));
+        const today = dayISO(0), me = db.actor.operator;
+        const mark = (j, k) => { j.moves = Array.isArray(j.moves) ? j.moves : []; if (!j.moves.some((x) => x && x.k === k && x.d === today && x.by === me)) j.moves = j.moves.concat([{ d: today, by: me, k }]).slice(-40); };
+        if (a === "v2-station") {
+          lsSet(STATION_KEY, act.getAttribute("data-station")); v2OpenId = null; render();
+          if (v2NewUser && !lsGet(HELP_KEY)) { v2NewUser = false; v2Help(); }
+          return true;
+        }
+        if (a === "v2-lang") { lsSet(LANG_KEY, act.getAttribute("data-lang")); render(); return true; }
+        if (a === "v2-big") { lsSet(BIG_KEY, isBig() ? "0" : "1"); render(); return true; }
+        if (a === "v2-help") { v2Help(); return true; }
+        if (a === "v2-setup-name") { v2SetName(act.getAttribute("data-name")); return true; }
+        if (a === "v2-pick") { v2OpenId = act.getAttribute("data-id"); render(); const el = document.querySelector(".v2-now"); if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" }); return true; }
+        if (a === "v2-install") { const p = v2Install; v2Install = null; if (p) { try { p.prompt(); } catch (_) {} } render(); return true; }
+        if (a === "v2-install-x") { lsSet(INSTALL_KEY, "1"); render(); return true; }
+        if (a === "v2-remind") { v2Remind(); return true; }
+        if (a === "v2-done") {
+          const j = jobOf(), nxt = j && JOB_STAGES[JOB_STAGES.indexOf(j.stage) + 1];
+          if (!j || !nxt) return true;
+          const was = j.stage, type = was === "Print" ? "Print" : was === "Cut / Route" ? "Cut" : null, n = type === "Print" ? Number(j.sqft || 0) : Number(j.sheets || 0);
+          v2Undo = { id: String(j.id), from: was, to: nxt, stage_on: j.stage_on, done_on: j.done_on, moves: (Array.isArray(j.moves) ? j.moves : []).length, problem: j.problem, logId: null };
+          j.stage = nxt; if (nxt === V2_DONE && !j.done_on) j.done_on = today;
+          delete j.problem;
+          addActivity("jobs", `${j.job_code} done · sent to ${nxt}`);
+          render();
+          v2Snack(T("movedTo", { code: j.job_code, stage: nxt }), true);
+          if (type && n > 0 && !db.tracker.some((l) => l.job_code === j.job_code && l.log_date === today && l.log_type === type))
+            openModal(T(type === "Print" ? "logPrintQ" : "logCutQ"), `<div class="field"><label for="v2-log-n">${esc(T(type === "Print" ? "sqftPrinted" : "sheetsCut"))} · ${esc(j.job_code)}</label><input id="v2-log-n" class="input v2-input-big" type="number" min="0" step="any" inputmode="decimal" value="${esc(n)}" /></div>
+              <div class="modal-footer"><button type="button" class="btn btn-ghost btn-lg" data-action="close-modal">${esc(T("skip"))}</button><button type="button" class="btn btn-primary btn-lg" data-action="v2-log-go" data-id="${esc(j.id)}" data-type="${type}">${esc(T("logIt"))}</button></div>`);
+          return true;
+        }
+        if (a === "v2-undo") {
+          const u = v2Undo, j = u && db.jobs.find((x) => String(x.id) === u.id), el = document.getElementById("v2-snack");
+          if (el) el.hidden = true;
+          v2Undo = null;
+          if (!j || j.stage !== u.to) return true;
+          v2SkipStamp = true;
+          j.stage = u.from;
+          if (u.stage_on) j.stage_on = u.stage_on; else delete j.stage_on;
+          if (u.done_on) j.done_on = u.done_on; else delete j.done_on;
+          j.moves = (Array.isArray(j.moves) ? j.moves : []).slice(0, u.moves);
+          if (u.problem) j.problem = u.problem;
+          if (u.logId) { const at = db.tracker.findIndex((l) => l.id === u.logId); if (at >= 0) db.tracker.splice(at, 1); }
+          v2OpenId = u.id;
+          if (document.getElementById("v2-log-n")) closeModal();
+          addActivity("jobs", `${j.job_code} put back to ${u.from} (undo)`); toast(T("undone")); render();
+          return true;
+        }
+        if (a === "v2-working") {
+          const j = jobOf();
+          if (!j) return true;
+          j.by = me; j.by_on = today; delete j.problem; mark(j, "w");
+          addActivity("jobs", `${j.job_code}: ${me} is working on it`);
+          render(); v2Snack(T("markedWorking", { code: j.job_code }), false);
+          return true;
+        }
+        if (a === "v2-problem") {
+          const j = jobOf();
+          if (!j) return true;
+          openModal(`${T("problem")} · ${j.job_code}`, `<p class="v2-setup-q" style="margin:0 0 10px;">${esc(T("whatWrong"))}</p>
+            <div class="v2-tiles">${PROBLEMS.map((k) => `<button type="button" class="v2-tile bad" data-action="v2-problem-go" data-id="${esc(j.id)}" data-reason="${k}">${esc(T(k))}</button>`).join("")}</div>
+            <div class="field" style="margin-top:12px;"><label for="v2-prob">${esc(T("other"))}</label><textarea id="v2-prob" class="input" rows="2" maxlength="300"></textarea></div>
+            <div class="modal-footer"><button type="button" class="btn btn-ghost" data-action="close-modal">${esc(T("cancel"))}</button><button type="button" class="btn btn-primary" data-action="v2-problem-go" data-id="${esc(j.id)}">${esc(T("send"))}</button></div>`);
+          return true;
+        }
+        if (a === "v2-problem-go") {
+          const j = jobOf(), k = act.getAttribute("data-reason"), typed = String((document.getElementById("v2-prob") || {}).value || "").trim();
+          const msg = [k && STR[k] ? STR[k][0] : "", typed].filter(Boolean).join(": ");   // the supervisor always reads it in English
+          if (!msg) { toast(T("writeFirst"), "error"); return true; }
+          if (j) { j.problem = { t: msg, by: me, d: today }; mark(j, "p"); }
+          db.handover.unshift({ id: newId(), shift: db.actor.shift, author: me, priority: "Urgent", message: `${j ? j.job_code + ": " : ""}${msg}`, acked: false });
+          addActivity("handover", `Problem on ${j ? j.job_code : "a job"}: ${msg.slice(0, 60)}`);
+          closeModal(); render(); v2Snack(T("sent"), false);
+          return true;
+        }
+        if (a === "v2-solved") {
+          const j = jobOf();
+          if (j && j.problem) { const t = j.problem.t; delete j.problem; addActivity("jobs", `${j.job_code}: problem solved (${t.slice(0, 40)})`); toast(`${j.job_code}: problem cleared`); render(); }
+          return true;
+        }
+        return false;
+      }
+
+      // The job ticket says who is on the job and what is holding it up.
+      {
+        const baseTicket = openTraveler;
+        openTraveler = function (job) {
+          baseTicket(job);
+          const head = modalRoot.querySelector(".modal-header");
+          if (!head || !job) return;
+          const bits = [];
+          if (job.problem) bits.push(`<div class="v2-tstatus late"><strong>Problem:</strong> ${esc(job.problem.t)} · ${esc(job.problem.by)} · ${esc(job.problem.d)}</div>`);
+          if (job.by && job.by_on) bits.push(`<div class="v2-tstatus"><strong>${esc(job.by)}</strong> is working on it · ${job.by_on === dayISO(0) ? "today" : esc(job.by_on)}</div>`);
+          if (bits.length) head.insertAdjacentHTML("afterend", bits.join(""));
         };
       }
       // No Factory Hub page on the website: the menu takes its place, and the phone bar gets the Daily Log instead.

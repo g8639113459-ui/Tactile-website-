@@ -2,7 +2,7 @@
  * Factory OS: keeps the app's own files on the device, so it opens fast on a weak connection and opens at all without one.
  * The factory's data never passes through here: it is sent straight to the data service.
  */
-const CACHE = "fos-d859ab128255";
+const CACHE = "fos-c9e2c6960620";
 const FILES = ["./", "index.html", "manifest.webmanifest", "qr.js", "icon-192.png", "icon-512.png", "icon-maskable.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
