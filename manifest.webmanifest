@@ -1,0 +1,28 @@
+{
+  "name": "Tactile Factory OS",
+  "short_name": "Factory OS",
+  "description": "Jobs, machines, stock, daily log, site fixes and safety for the Tactile factory. No sign-in.",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#08080A",
+  "theme_color": "#08080A",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
