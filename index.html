@@ -77,6 +77,131 @@
     .brand-wordmark { font-weight: 800; font-size: 14px; letter-spacing: 0.16em; line-height: 1; }
     .brand-sub { margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--text-muted); line-height: 1; }
     .nav-badge[hidden] { display: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .v2 { display: flex; flex-direction: column; gap: 18px; }
+    .v2 .card { margin: 0; }
+    .v2-title { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px; }
+    .v2-title .page-title { font-size: clamp(28px, 4vw, 40px); }
+    .v2-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .v2-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+    .v2-red { color: #F0646C; }
+    .v2-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .v2-head h2 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+    .v2-grow { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .v2-hero-row, .v2-main-row, .v2-low-row { display: flex; flex-wrap: wrap; gap: 18px; align-items: stretch; }
+    .v2-hero { flex: 2 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; }
+    .v2-big-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+    .v2-big { font-size: clamp(44px, 8vw, 68px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; }
+    .v2-of { font-size: 16px; color: var(--text-secondary); }
+    .v2-progress { height: 10px; border-radius: 999px; background: #22222A; overflow: hidden; }
+    .v2-progress > div { height: 100%; border-radius: 999px; background: var(--accent); }
+    .v2-progress.thin { height: 6px; }
+    .v2-sub { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 13px; color: var(--text-muted); }
+    .v2-sub strong { color: var(--text); }
+    .v2-kpis { flex: 3 1 480px; min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .v2-kpi { display: flex; flex-direction: column; gap: 8px; padding: 16px; min-width: 0; }
+    .v2-kpi-val { font-size: 32px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+    .v2-kpi-val small { font-size: 14px; font-weight: 600; color: var(--text-muted); }
+    .v2-kpi-val.late { color: #F87171; } .v2-kpi-val.soon { color: #FBBF24; } .v2-kpi-val.good { color: #34D399; }
+    .v2-board { flex: 1 1 100%; min-width: 0; }
+    .v2-side { flex: 1 1 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+    .v2-side > .card { flex: 1 1 300px; min-width: 0; }
+    .v2-scroll { overflow-x: auto; }
+    .v2-cols { display: grid; grid-template-columns: repeat(6, minmax(148px, 1fr)); gap: 10px; min-width: 938px; }
+    .v2-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .v2-col-head { display: flex; align-items: center; gap: 8px; padding: 4px 2px; background: none; border: 0; color: var(--text); cursor: pointer; text-align: left; min-height: 36px; }
+    .v2-no { flex: none; width: 26px; height: 26px; border-radius: 50%; background: #F4F4F5; color: #0B0B0E; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .v2-col-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .v2-col-meta { margin-left: auto; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+    .v2-job { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: #17171D; border: 1px solid var(--border); color: var(--text); text-align: left; cursor: pointer; font: inherit; }
+    .v2-job:hover { border-color: var(--border-hover); }
+    .v2-job.is-late { border-color: rgba(248,113,113,0.5); }
+    .v2-job-top, .v2-job-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .v2-code { font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .v2-job-top { flex-wrap: wrap; }
+    .v2-note .v2-chip { align-self: flex-start; }
+    .v2-job-title { font-size: 12px; line-height: 1.35; color: var(--text-secondary); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .v2-job-foot { font-size: 12px; color: var(--text-muted); }
+    .v2-job-foot span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .v2-job-foot span:last-child { flex: none; }
+    .v2-chip { flex: none; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,0.08); color: var(--text-secondary); white-space: nowrap; }
+    .v2-chip.late { background: rgba(248,113,113,0.16); color: #FCA5A5; }
+    .v2-chip.soon { background: rgba(251,191,36,0.15); color: #FCD34D; }
+    .v2-chip.ok { background: rgba(52,211,153,0.14); color: #6EE7B7; }
+    .v2-more, .v2-empty { font-size: 12px; color: var(--text-muted); padding: 8px; text-align: center; border: 1px dashed var(--border); border-radius: 10px; background: none; }
+    .v2-more { cursor: pointer; min-height: 36px; }
+    .v2-alert, .v2-mach, .v2-note { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); font-size: 13px; }
+    .v2-head + .v2-alert, .v2-head + .v2-mach, .v2-head + .v2-note { border-top: 0; padding-top: 0; }
+    .v2-alert strong, .v2-mach strong { overflow-wrap: anywhere; }
+    .v2-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #60A5FA; }
+    .v2-dot.late { background: #F87171; } .v2-dot.soon { background: #FBBF24; }
+    .v2-sq { flex: none; width: 10px; height: 10px; border-radius: 3px; background: #FBBF24; }
+    .v2-sq.good { background: #34D399; } .v2-sq.late { background: #F87171; }
+    .v2-state { flex: none; font-size: 12px; font-weight: 700; color: #FCD34D; }
+    .v2-state.good { color: #6EE7B7; } .v2-state.late { color: #FCA5A5; }
+    .v2-week { flex: 3 1 520px; min-width: 0; }
+    .v2-notes { flex: 2 1 340px; min-width: 0; }
+    .v2-days { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .v2-day { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 12px; background: #16161B; min-width: 0; }
+    .v2-day.is-today { background: #1C1C24; }
+    .v2-day-top { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; white-space: nowrap; }
+    .v2-day { padding: 12px 10px; }
+    .v2-bar-box { height: 60px; display: flex; align-items: flex-end; }
+    .v2-bar { width: 100%; border-radius: 6px 6px 2px 2px; background: #3F3F48; }
+    .v2-bar.now { background: var(--accent); } .v2-bar.over { background: #FBBF24; }
+    .v2-day-jobs { font-size: 12px; line-height: 1.4; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .v2-note-text { display: block; margin: 0; font-size: 13px; line-height: 1.45; color: var(--text-secondary); overflow-wrap: anywhere; }
+    .v2-note-form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .v2-note-form .input { flex: 1 1 180px; } .v2-note-form .select { flex: 0 0 110px; }
+    .v2-work { max-width: 640px; }
+    .v2-stations { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .v2-stations .pill { flex: none; }
+    .v2-scan { min-height: 64px; border: 0; border-radius: 16px; background: #F4F4F5; color: #0B0B0E; font: inherit; font-size: 17px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; }
+    .v2-now { display: flex; flex-direction: column; gap: 10px; border-color: rgba(208,62,72,0.55); padding: 18px; }
+    .v2-now-empty { display: flex; flex-direction: column; gap: 6px; padding: 22px; }
+    .v2-now-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .v2-now-code { font-size: 30px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+    .v2-now-title { font-size: 16px; line-height: 1.35; color: var(--text-secondary); }
+    .v2-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .v2-facts > div { padding: 10px; border-radius: 10px; background: #1D1D24; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .v2-facts span { font-size: 11px; color: var(--text-muted); }
+    .v2-facts strong { font-size: 13px; overflow-wrap: anywhere; }
+    .v2-now-btns { display: flex; gap: 10px; }
+    .v2-now-btns .btn { min-height: 58px; }
+    .v2-queue { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: var(--panel); border: 1px solid var(--border); color: var(--text); text-align: left; font: inherit; font-size: 14px; cursor: pointer; }
+    .v2-queue strong { overflow-wrap: anywhere; }
+    .v2-qn { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #26262E; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; }
+    .v2-due-late { color: #FCA5A5; font-weight: 700; } .v2-due-soon { color: #FCD34D; font-weight: 700; }
+    .v2-cam { width: 100%; max-height: 50vh; border-radius: 12px; background: #000; }
+    .v2-find { display: flex; gap: 8px; margin-top: 10px; }
+    .v2-find .input { flex: 1; min-width: 0; }
+    .v2-stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .v2-stages li { display: flex; flex-direction: column; gap: 10px; padding: 14px; min-width: 0; }
+    .v2-stage-name { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .v2-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .v2-filters .select { min-height: 40px; width: auto; max-width: 220px; }
+    .v2-table { width: 100%; min-width: 880px; border-collapse: collapse; font-size: 13px; }
+    .v2-table th { text-align: left; padding: 10px 8px; font-size: 12px; font-weight: 700; color: var(--text-muted); border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+    .v2-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .v2-table td > span, .v2-table td > strong { display: block; }
+    .v2-type { font-size: 12px; font-weight: 700; color: var(--text-muted); }
+    .v2-gates { display: flex; flex-wrap: wrap; gap: 4px; }
+    .v2-gate { min-height: 36px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-muted); font: inherit; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; cursor: pointer; white-space: nowrap; }
+    span.v2-gate { cursor: default; }
+    .v2-gate.ok { background: rgba(52,211,153,0.14); border-color: transparent; color: #6EE7B7; }
+    .v2-st { min-height: 40px; min-width: 140px; }
+    .v2-row-btns { display: flex; flex-wrap: wrap; gap: 4px; }
+    .v2-photo-link { display: inline-block; margin-bottom: 4px; font-weight: 700; color: #6EE7B7; }
+    @media (max-width: 900px) {
+      .v2-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .v2-days { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .v2-stages { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .v2-stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .v2-actions { width: 100%; } .v2-actions .btn { flex: 1 1 auto; }
+      .v2-hero { padding: 18px; }
+    }
     .section-tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 0 0 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); max-width: 100%; overflow-x: auto; }
     .section-tab { padding: 9px 16px; border-radius: 9px; font-size: 14px; font-weight: 700; color: var(--text-muted); white-space: nowrap; text-decoration: none; }
     .section-tab.active { background: var(--accent); color: #fff; }
@@ -3773,6 +3898,7 @@ length_base[28] = 258;
       else if (a === "run-data") { const op = DATA_OPS[act.getAttribute("data-mode")]; if (op && isAdmin()) op.run(); }
       else if (a === "import-backup") { if (!isAdmin()) return toast("Only the owner or an editor can do this", "error"); importInput.click(); }
       else if (WEB && WEB.artClick && a.indexOf("art-") === 0 && WEB.artClick(a, act)) { /* artwork files */ }
+      else if (WEB && WEB.v2Click && a.indexOf("v2-") === 0 && WEB.v2Click(a, act)) { /* Today, My work, Signage */ }
       else if (a === "scan-advance") {
         const j = db.jobs.find((x) => String(x.id) === act.getAttribute("data-id"));
         const nxt = j && JOB_STAGES[JOB_STAGES.indexOf(j.stage) + 1];
@@ -4338,6 +4464,450 @@ length_base[28] = 258;
         }
         return false;
       };
+      // ---------- Factory OS 2.0: Today, My work, Signage ----------
+      VALID_ROUTES.push("/my-work", "/signage");
+      {
+        const scroll = document.querySelector(".sidebar-scroll");
+        if (scroll) {
+          scroll.insertAdjacentHTML("beforeend", '<a href="#my-work" data-route="/my-work" class="nav-link"><span class="nav-bar"></span>My work</a><a href="#signage" data-route="/signage" class="nav-link"><span class="nav-bar"></span>Signage</a>');
+        }
+        const dockJobs = document.querySelector('.dock-item[data-dock="/jobs"]');
+        if (dockJobs) {
+          dockJobs.setAttribute("href", "#my-work"); dockJobs.setAttribute("data-route", "/my-work"); dockJobs.setAttribute("data-dock", "/my-work");
+          dockJobs.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"></path></svg><span>My work</span>';
+        }
+        const dockHome = document.querySelector('.dock-item[data-dock="/overview"] span');
+        if (dockHome) dockHome.textContent = "Today";
+        const want = "/" + (location.hash || "").replace(/^#\/?/, "");
+        if (want === "/my-work" || want === "/signage") ui.route = want;
+      }
+      ["v2-done", "v2-problem", "v2-problem-go", "v2-photo", "v2-snag-go", "v2-signoff", "v2-signoff-go", "v2-import-go"].forEach((a) => MUTATING.add(a));
+
+      const V2_DONE = "Ready / Dispatch";
+      const v2Day = (iso) => { const p = String(iso || "").split("-").map(Number); return p.length === 3 && p[0] ? new Date(p[0], p[1] - 1, p[2]) : null; };
+      const v2Diff = (iso) => { const d = v2Day(iso); if (!d) return null; const t = v2Day(dayISO(0)); return Math.round((d - t) / 86400000); };
+      const v2Due = (j) => {
+        const n = v2Diff(j.due_date);
+        if (n === null) return { text: "No date", cls: "" };
+        if (j.stage === V2_DONE) return { text: "Ready", cls: "ok" };
+        if (n < 0) return { text: n === -1 ? "1 day late" : `${-n} days late`, cls: "late" };
+        if (n === 0) return { text: "Today", cls: "soon" };
+        if (n === 1) return { text: "Tomorrow", cls: "soon" };
+        return { text: v2Day(j.due_date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric" }), cls: "" };
+      };
+      const PRI = { Rush: 0, High: 1, Normal: 2 };
+      const v2Order = (a, b) => (PRI[a.priority] ?? 2) - (PRI[b.priority] ?? 2) || String(a.due_date || "9").localeCompare(String(b.due_date || "9")) || String(a.job_code).localeCompare(String(b.job_code));
+      const sqftOf = (n) => num(Math.round(Number(n || 0)));
+      const daysAgo = (n) => dayISO(-n);
+
+      // A job that this device sees reach dispatch gets the day it got there, for the on-time figure.
+      const v2Seen = {};
+      let v2SeenReady = false;
+      function v2MarkDone() {
+        let changed = false;
+        (db.jobs || []).forEach((j) => {
+          const k = String(j.id), was = v2Seen[k];
+          if (j.stage === V2_DONE && !j.done_on && v2SeenReady && was && was !== V2_DONE) { j.done_on = dayISO(0); changed = true; }
+          v2Seen[k] = j.stage;
+        });
+        v2SeenReady = true;
+        if (changed && !isReadOnly()) setTimeout(() => persist(true), 0);
+      }
+
+      const cardHead = (title, right) => `<div class="v2-head"><h2>${esc(title)}</h2>${right || ""}</div>`;
+
+      function v2Today() {
+        const k = computeKpis(), target = cfg().printTarget, today = dayISO(0);
+        const pct = Math.min(100, Math.round((k.sqftPrintedToday / Math.max(1, target)) * 100));
+        const lastWeek = db.tracker.filter((l) => l.log_date === daysAgo(7) && l.log_type === "Print").reduce((s, l) => s + Number(l.sqft || 0), 0);
+        const delta = lastWeek ? Math.round(((k.sqftPrintedToday - lastWeek) / lastWeek) * 100) : null;
+        const open = db.jobs.filter((j) => j.stage !== V2_DONE);
+        const dueToday = open.filter((j) => j.due_date === today).length;
+
+        const done30 = db.jobs.filter((j) => j.done_on && j.done_on >= daysAgo(30));
+        const onTime = done30.filter((j) => !j.due_date || j.done_on <= j.due_date).length;
+        const printed7 = db.tracker.filter((l) => l.log_date >= daysAgo(6) && l.log_type === "Print").reduce((s, l) => s + Number(l.sqft || 0), 0);
+        const wasted7 = (db.rework || []).filter((r) => r.log_date >= daysAgo(6)).reduce((s, r) => s + Number(r.sqft_wasted || 0), 0);
+        const running = db.machines.filter((m) => m.status === "Running").length;
+        const down = db.machines.filter((m) => m.status === "Maintenance");
+        const kpis = [
+          { label: "On time", value: done30.length ? `${Math.round((onTime / done30.length) * 100)}%` : "—", note: done30.length ? `${onTime} of ${done30.length} jobs ready by due date, last 30 days` : "Counts jobs as they reach Ready / Dispatch", cls: "" },
+          { label: "Late", value: String(k.lateJobs.length), note: k.lateJobs.length ? k.lateJobs.slice(0, 3).map((j) => j.job_code).join(", ") + (k.lateJobs.length > 3 ? "…" : "") + " past due" : "Nothing past due", cls: k.lateJobs.length ? "late" : "" },
+          { label: "Rework", value: printed7 ? `${(Math.round((wasted7 / printed7) * 1000) / 10)}%` : "—", note: `${sqftOf(wasted7)} sq ft redone in the last 7 days`, cls: wasted7 ? "soon" : "" },
+          { label: "Machines", value: db.machines.length ? `${running}/${db.machines.length}` : "—", note: !db.machines.length ? "Add machines under Jobs › Machine Plan" : down.length ? `${down.map((m) => m.code || m.name).join(", ")} in maintenance` : "Running now", cls: !db.machines.length ? "" : down.length ? "soon" : "good" },
+        ];
+
+        const board = JOB_STAGES.map((st, i) => {
+          const list = db.jobs.filter((j) => j.stage === st).sort(v2Order);
+          const sq = list.reduce((s, j) => s + Number(j.sqft || 0), 0);
+          return `<div class="v2-col">
+            <button type="button" class="v2-col-head" data-route="/jobs" data-jump-stage="${esc(st)}"><span class="v2-no">${String(i + 1).padStart(2, "0")}</span><span class="v2-col-name">${esc(st)}</span><span class="v2-col-meta tabular">${list.length} · ${sqftOf(sq)}</span></button>
+            ${list.slice(0, 4).map((j) => { const d = v2Due(j); return `<button type="button" class="v2-job ${d.cls === "late" ? "is-late" : ""}" data-action="open-traveler" data-id="${esc(j.id)}">
+              <span class="v2-job-top"><span class="tabular v2-code">${esc(j.job_code)}</span><span class="v2-chip ${d.cls}">${esc(d.text)}</span></span>
+              <span class="v2-job-title">${esc(j.title)}</span>
+              <span class="v2-job-foot"><span>${esc(j.client)}</span><span class="tabular">${j.sqft ? sqftOf(j.sqft) + " sq ft" : ""}</span></span>
+            </button>`; }).join("")}
+            ${list.length > 4 ? `<button type="button" class="v2-more" data-route="/jobs" data-jump-stage="${esc(st)}">+${list.length - 4} more</button>` : ""}
+            ${list.length ? "" : `<div class="v2-empty">Nothing here</div>`}
+          </div>`;
+        }).join("");
+
+        const alerts = [];
+        k.lateJobs.slice().sort(v2Order).slice(0, 2).forEach((j) => alerts.push({ dot: "late", title: `${j.job_code} is ${v2Due(j).text}`, note: `${j.stage} · ${j.client}`, btn: `<button type="button" class="btn btn-secondary btn-sm" data-action="open-traveler" data-id="${esc(j.id)}">Open</button>` }));
+        const byProj = {};
+        (db.schedule || []).forEach((r) => { const p = r.project_name || "No project"; byProj[p] = byProj[p] || { proof: 0, client: 0 }; if (!r.proof_ok) byProj[p].proof += Number(r.qty || 1); else if (!r.pmc_ok) byProj[p].client += Number(r.qty || 1); });
+        Object.keys(byProj).forEach((p) => {
+          if (byProj[p].client) alerts.push({ dot: "soon", title: byProj[p].client === 1 ? "1 sign waits for client approval" : `${byProj[p].client} signs wait for client approval`, note: p, btn: `<button type="button" class="btn btn-secondary btn-sm" data-action="v2-open-signage" data-project="${esc(p)}">Open</button>` });
+          else if (byProj[p].proof) alerts.push({ dot: "info", title: byProj[p].proof === 1 ? "1 sign needs a proof" : `${byProj[p].proof} signs need a proof`, note: p, btn: `<button type="button" class="btn btn-secondary btn-sm" data-action="v2-open-signage" data-project="${esc(p)}">Open</button>` });
+        });
+        down.forEach((m) => alerts.push({ dot: "late", title: `${m.name} is down`, note: "Set to Maintenance", btn: `<a href="#machines" data-route="/machines" class="btn btn-secondary btn-sm">Machines</a>` }));
+        k.lowStock.slice(0, 2).forEach((s) => alerts.push({ dot: "info", title: `${s.name}: ${num(s.qty)} ${s.unit || ""} left`, note: `Reorder at ${num(s.reorder_level)}`, btn: `<a href="#stock" data-route="/stock" data-low="1" class="btn btn-secondary btn-sm">Stock</a>` }));
+        k.openInc.slice(0, 1).forEach((i) => alerts.push({ dot: "soon", title: `Safety: ${i.type || "incident"} open`, note: i.area || "", btn: `<a href="#incidents" data-route="/incidents" class="btn btn-secondary btn-sm">Open</a>` }));
+
+        const plan = db.machinePlan || [];
+        const machines = db.machines.map((m) => {
+          const p = plan.find((x) => Number(x.machine_id) === Number(m.id) && x.status === "Running");
+          const j = p && db.jobs.find((x) => Number(x.id) === Number(p.job_id));
+          const cls = m.status === "Running" ? "good" : m.status === "Maintenance" ? "late" : "soon";
+          return `<div class="v2-mach"><span class="v2-sq ${cls}"></span><div class="v2-grow"><strong>${esc(m.name)}</strong><span class="kpi-meta">${j ? `${esc(j.job_code)} · ${esc(j.title)}` : esc(m.operator || m.category || "")}</span></div><span class="v2-state ${cls}">${esc(m.status)}</span></div>`;
+        }).join("") || `<p class="kpi-meta">No machines yet.</p>`;
+
+        const days = [];
+        for (let off = 0; days.length < 6 && off < 10; off++) { const d = v2Day(dayISO(off)); if (d.getDay() !== 0) days.push(dayISO(off)); }
+        const week = days.map((iso, i) => {
+          const list = open.filter((j) => j.due_date === iso);
+          const sq = list.reduce((s, j) => s + Number(j.sqft || 0), 0);
+          const h = Math.max(4, Math.min(100, Math.round((sq / Math.max(1, target)) * 100)));
+          const over = sq > target;
+          return `<div class="v2-day ${i === 0 ? "is-today" : ""}"><div class="v2-day-top"><strong>${esc(v2Day(iso).toLocaleDateString("en-IN", { weekday: "short", day: "numeric" }))}</strong><span class="tabular kpi-meta">${sqftOf(sq)}</span></div>
+            <div class="v2-bar-box"><div class="v2-bar ${over ? "over" : i === 0 ? "now" : ""}" style="height:${list.length ? h : 0}%"></div></div>
+            <span class="v2-day-jobs">${over ? "Over capacity · " : ""}${list.length ? esc(list.map((j) => j.job_code).join(", ")) : "Nothing due"}</span></div>`;
+        }).join("");
+
+        const notes = (db.handover || []).filter((h) => !h.acked).slice(0, 3);
+        const ro = isReadOnly();
+        const when = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+
+        return `<div class="page-wrap v2">
+          ${renderNotices()}${renderSampleNotice()}
+          <div class="v2-title"><div><div class="v2-eyebrow">${esc(when)} · ${esc(db.actor.shift)}</div><h1 class="page-title">Today's factory</h1></div>
+            ${ro ? "" : `<div class="v2-actions no-print"><button type="button" class="btn btn-secondary" data-action="modal-log">Log work</button><button type="button" class="btn btn-primary" data-action="modal-job">+ New job</button></div>`}</div>
+          <section class="v2-hero-row">
+            <div class="v2-hero card">
+              <div class="v2-eyebrow">Printed today</div>
+              <div class="v2-big-line"><span class="v2-big tabular">${sqftOf(k.sqftPrintedToday)}</span><span class="v2-of">sq ft of ${sqftOf(target)} target</span>${delta === null ? "" : `<span class="v2-chip ${delta >= 0 ? "ok" : "late"}">${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta)}% vs last week</span>`}</div>
+              <div class="v2-progress" role="img" aria-label="${pct}% of today's print target"><div style="width:${pct}%"></div></div>
+              <div class="v2-sub"><span>Cut <strong class="tabular">${num(k.sheetsCutToday)} sheets</strong></span><span>Open jobs <strong class="tabular">${open.length}</strong></span><span>Due today <strong class="tabular">${dueToday}</strong></span></div>
+            </div>
+            <div class="v2-kpis">${kpis.map((x) => `<div class="v2-kpi card"><span class="v2-eyebrow">${esc(x.label)}</span><span class="v2-kpi-val tabular ${x.cls}">${esc(x.value)}</span><span class="kpi-meta">${esc(x.note)}</span></div>`).join("")}</div>
+          </section>
+          <section class="v2-main-row">
+            <div class="v2-board card">${cardHead("Production flow", `<a href="#jobs" data-route="/jobs" class="text-btn">All jobs →</a>`)}<div class="v2-scroll"><div class="v2-cols">${board}</div></div></div>
+            <aside class="v2-side">
+              <div class="card">${cardHead("Needs you now")}${alerts.length ? alerts.slice(0, 6).map((a) => `<div class="v2-alert"><span class="v2-dot ${a.dot}"></span><div class="v2-grow"><strong>${esc(a.title)}</strong><span class="kpi-meta">${esc(a.note)}</span></div>${a.btn}</div>`).join("") : `<p class="kpi-meta">All clear.</p>`}</div>
+              <div class="card">${cardHead("Machines", `<a href="#machines" data-route="/machines" class="text-btn">Plan →</a>`)}${machines}</div>
+            </aside>
+          </section>
+          <section class="v2-low-row">
+            <div class="card v2-week">${cardHead("Due this week", `<span class="kpi-meta">Bar = sq ft due against the daily target</span>`)}<div class="v2-days">${week}</div></div>
+            <div class="card v2-notes">${cardHead("Shift notes")}
+              ${notes.map((h) => `<div class="v2-note"><div class="v2-grow"><strong>${esc(h.author)}</strong>${h.priority === "Urgent" ? ` <span class="v2-chip late">Urgent</span>` : ""}<span class="v2-note-text">${esc(h.message)}</span></div>${ro ? "" : `<button type="button" class="btn btn-ghost btn-sm" data-action="ack-handover" data-id="${esc(h.id)}">Got it</button>`}</div>`).join("") || `<p class="kpi-meta">No open notes.</p>`}
+              ${ro ? "" : `<form id="handover-form" class="v2-note-form no-print"><label class="sr-only" for="v2-note-msg">Note for the next shift</label><input id="v2-note-msg" name="message" class="input" required maxlength="300" placeholder="Note for the next shift" autocomplete="off" /><select name="priority" class="select" aria-label="Priority"><option>Normal</option><option>Urgent</option></select><button type="submit" class="btn btn-secondary">Post</button></form>`}
+            </div>
+          </section>
+        </div>`;
+      }
+
+      // ---------- My work (phone first) ----------
+      const STATION_KEY = "fos_station";
+      const station = () => { let s = null; try { s = localStorage.getItem(STATION_KEY); } catch (_) {} return JOB_STAGES.includes(s) ? s : "All"; };
+      function v2MyWork() {
+        const st = station();
+        const list = db.jobs.filter((j) => j.stage !== V2_DONE && (st === "All" || j.stage === st)).sort(v2Order);
+        const now = list[0], rest = list.slice(1, 9);
+        const ro = isReadOnly();
+        const nameLine = actorSet() ? `${esc(db.actor.operator)} · ${esc(db.actor.shift)}` : `<button type="button" class="text-btn" data-action="v2-name">Tap to add your name</button>`;
+        let nowHtml = `<div class="card v2-now-empty"><strong>Nothing waiting${st === "All" ? "" : " in " + esc(st)}.</strong><span class="kpi-meta">New jobs show here as they reach your station.</span></div>`;
+        if (now) {
+          const d = v2Due(now), nxt = JOB_STAGES[JOB_STAGES.indexOf(now.stage) + 1];
+          const plan = (db.machinePlan || []).find((p) => Number(p.job_id) === Number(now.id) && p.status !== "Done");
+          const m = db.machines.find((x) => Number(x.id) === Number(plan ? plan.machine_id : now.machine_id));
+          nowHtml = `<div class="card v2-now">
+            <div class="v2-now-top"><span class="v2-eyebrow v2-red">Now · ${esc(now.stage)}</span><span class="v2-chip ${d.cls}">${esc(d.text)}</span></div>
+            <span class="v2-now-code tabular">${esc(now.job_code)}</span>
+            <span class="v2-now-title">${esc(now.title)}</span>
+            <span class="kpi-meta">${esc(now.client)}${now.priority && now.priority !== "Normal" ? " · " + esc(now.priority) : ""}</span>
+            <div class="v2-facts"><div><span>Machine</span><strong>${esc(m ? m.name : "—")}</strong></div><div><span>Material</span><strong>${esc(now.material || "—")}</strong></div><div><span>Size</span><strong class="tabular">${now.sqft ? sqftOf(now.sqft) + " sq ft" : "—"}</strong></div></div>
+            ${now.notes ? `<p class="v2-note-text">${esc(now.notes)}</p>` : ""}
+            ${ro ? "" : `<div class="v2-now-btns"><button type="button" class="btn btn-secondary btn-lg" data-action="v2-problem" data-id="${esc(now.id)}">Problem</button>${nxt ? `<button type="button" class="btn btn-primary btn-lg v2-grow" data-action="v2-done" data-id="${esc(now.id)}">Done · send to ${esc(nxt)}</button>` : ""}</div>`}
+            <button type="button" class="text-btn" data-action="open-traveler" data-id="${esc(now.id)}">Job ticket, artwork and files →</button>
+          </div>`;
+        }
+        return `<div class="page-wrap v2 v2-work">
+          <div class="v2-title"><div><div class="v2-eyebrow">${nameLine}</div><h1 class="page-title">My work</h1></div></div>
+          <div class="v2-stations" role="group" aria-label="My station">${["All", ...JOB_STAGES.filter((s) => s !== V2_DONE)].map((s) => `<button type="button" class="pill ${s === st ? "active" : ""}" aria-pressed="${s === st}" data-action="v2-station" data-station="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+          <button type="button" class="v2-scan" data-action="v2-scan"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"></path><path d="M7 12h10"></path></svg>Scan a job ticket</button>
+          ${nowHtml}
+          ${rest.length ? `<div class="v2-head"><h2>Up next</h2><span class="kpi-meta">Rush first, then by due date</span></div>
+          ${rest.map((j, i) => { const d = v2Due(j); return `<button type="button" class="v2-queue" data-action="open-traveler" data-id="${esc(j.id)}"><span class="v2-qn tabular">${i + 2}</span><span class="v2-grow"><strong>${esc(j.job_code)} · ${esc(j.title)}</strong><span class="kpi-meta">${esc(j.client)}${st === "All" ? " · " + esc(j.stage) : ""} · <span class="v2-due-${d.cls || "plain"}">${esc(d.text)}</span></span></span></button>`; }).join("")}` : ""}
+          ${list.length > 9 ? `<a href="#jobs" data-route="/jobs" class="text-btn">${list.length - 9} more on the job board →</a>` : ""}
+        </div>`;
+      }
+
+      let v2Stream = null;
+      function v2StopScan() { if (v2Stream) { v2Stream.getTracks().forEach((t) => t.stop()); v2Stream = null; } }
+      async function v2Scan() {
+        const findJob = (text) => {
+          const m = String(text || "").match(/#job=([A-Za-z0-9_-]+)/);
+          const id = m ? m[1] : null;
+          return (db.jobs || []).find((j) => (id && String(j.id) === id) || String(j.job_code).toLowerCase() === String(text || "").trim().toLowerCase());
+        };
+        const live = "BarcodeDetector" in window && navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
+        openModal("Scan a job ticket", `${live ? `<video id="v2-cam" class="v2-cam" playsinline muted></video><p class="kpi-meta">Point at the QR code on the job ticket.</p>` : `<p class="kpi-meta" style="margin-top:0;">Open your phone's camera and point it at the QR code on the ticket, or type the job number:</p>`}
+          <form id="v2-find" class="v2-find"><label class="sr-only" for="v2-find-code">Job number</label><input id="v2-find-code" class="input" list="v2-codes" autocomplete="off" placeholder="Job number" /><datalist id="v2-codes">${db.jobs.slice(0, 300).map((j) => `<option value="${esc(j.job_code)}">`).join("")}</datalist><button type="submit" class="btn btn-primary">Open</button></form>`);
+        const f = document.getElementById("v2-find");
+        if (f) f.addEventListener("submit", (e) => { e.preventDefault(); e.stopPropagation(); const j = findJob(document.getElementById("v2-find-code").value); if (j) { v2StopScan(); openTraveler(j); } else toast("No job with that number", "error"); });
+        if (!live) return;
+        try {
+          const det = new window.BarcodeDetector({ formats: ["qr_code"] });
+          v2Stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          const v = document.getElementById("v2-cam");
+          if (!v) return v2StopScan();
+          v.srcObject = v2Stream; await v.play();
+          const tick = async () => {
+            if (!v2Stream || !document.getElementById("v2-cam")) return v2StopScan();
+            try { const codes = await det.detect(v); const j = codes.length && findJob(codes[0].rawValue); if (j) { v2StopScan(); openTraveler(j); return; } } catch (_) {}
+            setTimeout(tick, 250);
+          };
+          tick();
+        } catch (_) { const v = document.getElementById("v2-cam"); if (v) v.outerHTML = `<p class="kpi-meta">The camera could not be opened. Type the job number instead.</p>`; }
+      }
+
+      // ---------- Signage programme ----------
+      let v2Proj = null, v2Floor = "All", v2OpenOnly = false;
+      const SIGN_STAGES = [
+        { name: "Surveyed", test: (r) => r.survey_ok },
+        { name: "Proof approved", test: (r) => r.proof_ok },
+        { name: "Client approved", test: (r) => r.pmc_ok },
+        { name: "Produced", test: (r) => r.status === "Packed" || r.status === "Installed" },
+        { name: "Installed", test: (r) => r.status === "Installed" },
+        { name: "Signed off", test: (r) => !!r.signed_off },
+      ];
+      const qtyOf = (r) => Math.max(1, Number(r.qty) || 1);
+      function v2Projects() {
+        const m = {};
+        (db.schedule || []).forEach((r) => { const p = r.project_name || "No project"; m[p] = m[p] || { open: 0, all: 0 }; m[p].all += qtyOf(r); if (r.status !== "Installed") m[p].open += qtyOf(r); });
+        return Object.keys(m).sort((a, b) => m[b].open - m[a].open || a.localeCompare(b));
+      }
+      function v2Signage() {
+        const projects = v2Projects(), ro = isReadOnly();
+        if (!projects.includes(v2Proj)) { v2Proj = projects[0] || null; v2Floor = "All"; }
+        const rows = (db.schedule || []).filter((r) => (r.project_name || "No project") === v2Proj);
+        const total = rows.reduce((s, r) => s + qtyOf(r), 0);
+        const floors = [...new Set(rows.map((r) => r.floor_zone || "—"))].sort();
+        if (v2Floor !== "All" && !floors.includes(v2Floor)) v2Floor = "All";
+        const shown = rows.filter((r) => (v2Floor === "All" || (r.floor_zone || "—") === v2Floor) && (!v2OpenOnly || r.status !== "Installed" || !r.signed_off));
+        const snags = (db.snags || []).filter((s) => s.project_name === v2Proj && s.status !== "Verified");
+        const waitClient = rows.filter((r) => r.proof_ok && !r.pmc_ok);
+        const allIn = rows.length && rows.every((r) => r.status === "Installed");
+        const gate = (r, key, label) => ro ? `<span class="v2-gate ${r[key] ? "ok" : ""}">${r[key] ? "✓ " : ""}${label}</span>` : `<button type="button" class="v2-gate ${r[key] ? "ok" : ""}" aria-pressed="${!!r[key]}" data-action="toggle-gate" data-id="${esc(r.id)}" data-gate="${key}">${r[key] ? "✓ " : ""}${label}</button>`;
+        const head = `<div class="v2-title"><div><div class="v2-eyebrow">Signage programme</div><h1 class="page-title">${esc(v2Proj || "No signs yet")}</h1>${v2Proj ? `<span class="kpi-meta">${num(total)} sign${total === 1 ? "" : "s"} · ${((n) => `${n} sign type${n === 1 ? "" : "s"}`)(new Set(rows.map((r) => r.sign_type)).size)} · ${floors.length} floor${floors.length === 1 ? "" : "s"} or zone${floors.length === 1 ? "" : "s"}</span>` : ""}</div>
+          ${ro ? "" : `<div class="v2-actions no-print"><button type="button" class="btn btn-secondary" data-action="v2-import">Import sign list (CSV)</button>${v2Proj ? `<button type="button" class="btn btn-secondary" data-action="v2-copy-client">Copy list for client</button>` : ""}<button type="button" class="btn btn-primary" data-action="open-new-schedule">+ Add sign</button></div>`}</div>`;
+        if (!v2Proj) return `<div class="page-wrap v2">${head}<div class="card v2-now-empty"><strong>No sign list yet.</strong><span class="kpi-meta">Import the sign schedule as a CSV file (save the Excel sheet as CSV), or add signs one by one.</span></div></div>`;
+        return `<div class="page-wrap v2">${head}
+          ${projects.length > 1 ? `<div class="v2-stations" role="group" aria-label="Project">${projects.map((p) => `<button type="button" class="pill ${p === v2Proj ? "active" : ""}" aria-pressed="${p === v2Proj}" data-action="v2-proj" data-project="${esc(p)}">${esc(p)}</button>`).join("")}</div>` : ""}
+          <ol class="v2-stages">${SIGN_STAGES.map((s, i) => { const n = rows.filter(s.test).reduce((a, r) => a + qtyOf(r), 0); const p = total ? Math.round((n / total) * 100) : 0; return `<li class="card"><div class="v2-stage-name"><span class="v2-no">${String(i + 1).padStart(2, "0")}</span>${esc(s.name)}</div><span class="v2-kpi-val tabular">${num(n)}<small> / ${num(total)}</small></span><div class="v2-progress thin"><div style="width:${p}%"></div></div></li>`; }).join("")}</ol>
+          <section class="v2-main-row">
+            <div class="card v2-board">
+              <div class="v2-head"><h2>Sign list</h2><div class="v2-filters"><label class="sr-only" for="v2-floor">Floor or zone</label><select id="v2-floor" class="select" data-v2-floor>${["All", ...floors].map((f) => `<option ${f === v2Floor ? "selected" : ""}>${esc(f)}</option>`).join("")}</select><button type="button" class="pill ${v2OpenOnly ? "active" : ""}" aria-pressed="${v2OpenOnly}" data-action="v2-open-only">Open only</button></div></div>
+              <div class="v2-scroll"><table class="v2-table"><thead><tr><th>Code</th><th>Type · message</th><th>Size mm</th><th>Qty</th><th>Approvals</th><th>Production</th><th>Install</th></tr></thead><tbody>
+              ${shown.map((r) => `<tr>
+                <td class="tabular"><strong>${esc(r.location_code)}</strong><span class="kpi-meta">${esc(r.floor_zone || "")}</span></td>
+                <td><span class="v2-type">${esc(r.sign_type)}</span><span>${esc(r.message_copy)}</span>${r.client_note ? `<span class="kpi-meta">Client: ${esc(r.client_note)}</span>` : ""}</td>
+                <td class="tabular">${num(r.width_mm)} × ${num(r.height_mm)}</td>
+                <td class="tabular">${num(qtyOf(r))}</td>
+                <td><div class="v2-gates">${gate(r, "survey_ok", "Survey")}${gate(r, "proof_ok", "Proof")}${gate(r, "pmc_ok", "Client")}</div></td>
+                <td>${ro ? esc(r.status) : `<label class="sr-only" for="v2-st-${esc(r.id)}">Production for ${esc(r.location_code)}</label><select id="v2-st-${esc(r.id)}" class="select v2-st" data-v2-status="${esc(r.id)}">${["Proof Pending", "Awaiting PMC", "In Fabrication", "Packed", "Installed"].map((s) => `<option ${s === r.status ? "selected" : ""}>${s}</option>`).join("")}</select>`}</td>
+                <td>${r.install_photo ? `<a href="${esc(r.install_photo)}" target="_blank" rel="noopener noreferrer" class="v2-photo-link">Photo${r.installed_on ? " · " + esc(r.installed_on.slice(5)) : ""}</a>` : ""}${ro ? "" : `<div class="v2-row-btns"><button type="button" class="btn btn-ghost btn-sm" data-action="v2-photo" data-id="${esc(r.id)}">${r.install_photo ? "New photo" : "Installed + photo"}</button><button type="button" class="btn btn-ghost btn-sm" data-action="v2-snag" data-id="${esc(r.id)}">Snag</button></div>`}</td>
+              </tr>`).join("") || `<tr><td colspan="7" class="kpi-meta">No signs match.</td></tr>`}
+              </tbody></table></div>
+            </div>
+            <aside class="v2-side">
+              <div class="card">${cardHead("Waiting on client")}<p class="kpi-meta" style="margin:0 0 10px;">${waitClient.length ? ((n) => n === 1 ? "1 sign has a proof but no client approval yet." : `${num(n)} signs have a proof but no client approval yet.`)(waitClient.reduce((s, r) => s + qtyOf(r), 0)) : "Nothing waiting on the client."}</p>${waitClient.length && !ro ? `<button type="button" class="btn btn-secondary btn-block" data-action="v2-copy-client" data-wait="1">Copy these for WhatsApp or email</button>` : ""}</div>
+              <div class="card">${cardHead(`Snags · ${snags.length} open`, `<a href="#site-ops" data-route="/site-ops" class="text-btn">All →</a>`)}${snags.slice(0, 5).map((s) => `<div class="v2-alert"><span class="v2-dot ${s.severity === "High" ? "late" : "soon"}"></span><div class="v2-grow"><strong>${esc(s.location_code)} · ${esc(s.issue)}</strong><span class="kpi-meta">${esc(s.assigned_crew || s.reported_by || "")}</span></div></div>`).join("") || `<p class="kpi-meta">None open.</p>`}</div>
+              <div class="card">${cardHead("Client sign-off")}${rows.every((r) => r.signed_off) ? `<p class="kpi-meta" style="margin:0;">Signed off by ${esc(rows[0].signed_by || "")} on ${esc(rows[0].signed_off || "")}.</p>` : `<p class="kpi-meta" style="margin:0 0 10px;">${allIn ? "Every sign is installed. Record the client's sign-off." : "Available once every sign is installed."}</p>${allIn && !ro ? `<button type="button" class="btn btn-primary btn-block" data-action="v2-signoff">Record sign-off</button>` : ""}`}</div>
+            </aside>
+          </section>
+        </div>`;
+      }
+
+      function v2CopyClient(waitOnly) {
+        const rows = (db.schedule || []).filter((r) => (r.project_name || "No project") === v2Proj && (!waitOnly || (r.proof_ok && !r.pmc_ok)));
+        const lines = [`${v2Proj} · sign list for approval (${rows.length} line${rows.length === 1 ? "" : "s"})`, ""].concat(rows.map((r, i) => `${i + 1}. ${r.location_code} · ${r.sign_type} · "${r.message_copy}" · ${r.width_mm} × ${r.height_mm} mm · qty ${qtyOf(r)}${r.floor_zone ? " · " + r.floor_zone : ""}`)).concat(["", "Please reply OK, or the line numbers that need changes."]);
+        const txt = lines.join("\n");
+        try { Promise.resolve(navigator.clipboard.writeText(txt)).then(() => toast("Copied. Paste it into WhatsApp or an email"), () => toast("Could not copy", "error")); } catch (_) { toast("Could not copy", "error"); }
+      }
+
+      const v2Row = (id) => (db.schedule || []).find((r) => String(r.id) === String(id));
+      function v2PhotoPick(r) {
+        const inp = document.createElement("input");
+        inp.type = "file"; inp.accept = "image/jpeg,image/png"; inp.setAttribute("capture", "environment");
+        inp.addEventListener("change", async () => {
+          const f = inp.files && inp.files[0];
+          if (!f) return;
+          if (f.size > 36 * 1024 * 1024) return toast("That photo is too large", "error");
+          toast("Saving the photo to Drive…");
+          let res = null;
+          try { const data = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1] || ""); fr.onerror = no; fr.readAsDataURL(f); }); res = await WEB.call({ a: "upload", name: `${r.location_code} installed ${dayISO(0)}${/png$/i.test(f.type) ? ".png" : ".jpg"}`, client: r.project_name || "", data }, 300000); } catch (_) {}
+          const row = v2Row(r.id);
+          if (!row) return;
+          row.status = "Installed"; row.installed_on = dayISO(0); row.installed_by = db.actor.operator;
+          if (res && res.ok) row.install_photo = res.file.url;
+          addActivity("schedule", `${row.location_code} installed${res && res.ok ? " · photo saved" : ""}`);
+          toast(res && res.ok ? `${row.location_code} installed · photo saved` : `${row.location_code} marked installed · photo not saved (no internet)`, res && res.ok ? "ok" : "error");
+          render();
+        });
+        inp.click();
+      }
+
+      function v2ImportCsv(text) {
+        const rowsIn = [];
+        let cur = [], cell = "", q = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+          else if (ch === '"') q = true;
+          else if (ch === "," || ch === "\t" || ch === ";") { cur.push(cell); cell = ""; }
+          else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; cur.push(cell); rowsIn.push(cur); cur = []; cell = ""; }
+          else cell += ch;
+        }
+        if (cell || cur.length) { cur.push(cell); rowsIn.push(cur); }
+        const rows = rowsIn.filter((r) => r.some((c) => String(c).trim()));
+        if (rows.length < 2) return { error: "The file has no rows under the header." };
+        const head = rows[0].map((h) => String(h).trim().toLowerCase());
+        const col = (...names) => head.findIndex((h) => names.some((n) => h === n || h.includes(n)));
+        const C = { code: col("location code", "sign code", "code", "sign id", "id"), type: col("sign type", "type"), msg: col("message", "copy", "text"), w: col("width", "w mm", "w(mm)"), h: col("height", "h mm", "h(mm)"), qty: col("qty", "quantity", "nos"), floor: col("floor", "zone", "level", "location"), mount: col("mounting", "fixing") };
+        if (C.code < 0 || C.msg < 0) return { error: "The header needs at least a Code column and a Message column." };
+        const out = rows.slice(1).map((r) => ({ code: String(r[C.code] || "").trim(), type: C.type >= 0 ? String(r[C.type] || "").trim() : "", msg: String(r[C.msg] || "").trim(), w: C.w >= 0 ? Number(String(r[C.w]).replace(/[^\d.]/g, "")) || 0 : 0, h: C.h >= 0 ? Number(String(r[C.h]).replace(/[^\d.]/g, "")) || 0 : 0, qty: C.qty >= 0 ? Math.max(1, Math.round(Number(String(r[C.qty]).replace(/[^\d.]/g, "")) || 1)) : 1, floor: C.floor >= 0 ? String(r[C.floor] || "").trim() : "", mount: C.mount >= 0 ? String(r[C.mount] || "").trim() : "" })).filter((x) => x.code || x.msg);
+        return { rows: out.slice(0, 2000) };
+      }
+      function v2OpenImport() {
+        openModal("Import sign list", `<p class="kpi-meta" style="margin-top:0;">Save the Excel sign schedule as CSV and pick it here. Columns used: Code, Type, Message, Width, Height, Qty, Floor or Zone, Mounting.</p>
+          <div class="field"><label for="v2-imp-proj">Project</label><input id="v2-imp-proj" class="input" list="dl-v2-proj" autocomplete="off" value="${esc(v2Proj || "")}" /><datalist id="dl-v2-proj">${v2Projects().map((p) => `<option value="${esc(p)}">`).join("")}</datalist></div>
+          <div class="field" style="margin-top:10px;"><label for="v2-imp-file">CSV file</label><input id="v2-imp-file" class="input" type="file" accept=".csv,.txt,text/csv" /></div>
+          <div id="v2-imp-out" class="kpi-meta" style="margin-top:10px;"></div>
+          <div class="modal-footer"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="button" class="btn btn-primary" data-action="v2-import-go" disabled>Add signs</button></div>`);
+        let parsed = null;
+        document.getElementById("v2-imp-file").addEventListener("change", async (e) => {
+          const f = e.target.files && e.target.files[0];
+          const out = document.getElementById("v2-imp-out"), go = modalRoot.querySelector('[data-action="v2-import-go"]');
+          if (!f) return;
+          const res = v2ImportCsv(await f.text());
+          parsed = res.rows || null;
+          if (out) out.textContent = res.error || `${res.rows.length} signs read · ${res.rows.reduce((s, r) => s + r.qty, 0)} pieces. Codes already in this project are updated, the rest are added.`;
+          if (go) go.disabled = !parsed || !parsed.length;
+        });
+        WEB.v2Import = () => {
+          const proj = String((document.getElementById("v2-imp-proj") || {}).value || "").trim();
+          if (!proj) return toast("Type the project name", "error");
+          if (!parsed) return;
+          let added = 0, updated = 0;
+          parsed.forEach((x) => {
+            const ex = (db.schedule || []).find((r) => r.project_name === proj && x.code && String(r.location_code).toLowerCase() === x.code.toLowerCase());
+            if (ex) { Object.assign(ex, { sign_type: x.type || ex.sign_type, message_copy: x.msg || ex.message_copy, width_mm: x.w || ex.width_mm, height_mm: x.h || ex.height_mm, qty: x.qty, floor_zone: x.floor || ex.floor_zone, mounting: x.mount || ex.mounting }); updated++; }
+            else { db.schedule.push({ id: newId(), project_name: proj, job_code: "", location_code: x.code || `S-${db.schedule.length + 1}`, floor_zone: x.floor, sign_type: x.type || "Sign", message_copy: x.msg, arrow_dir: "None", width_mm: x.w, height_mm: x.h, qty: x.qty, mounting: x.mount, survey_ok: false, proof_ok: false, pmc_ok: false, status: "Proof Pending" }); added++; }
+          });
+          v2Proj = proj; v2Floor = "All";
+          addActivity("schedule", `${proj}: sign list imported · ${added} added, ${updated} updated`);
+          closeModal(); toast(`${added} signs added, ${updated} updated`); render();
+        };
+      }
+
+      WEB.v2Click = (a, act) => {
+        if (a === "v2-station") { try { localStorage.setItem(STATION_KEY, act.getAttribute("data-station")); } catch (_) {} render(); return true; }
+        if (a === "v2-scan") { v2Scan(); return true; }
+        if (a === "v2-name") { openOperatorModal(true); return true; }
+        if (a === "v2-done") {
+          const j = db.jobs.find((x) => String(x.id) === act.getAttribute("data-id")), nxt = j && JOB_STAGES[JOB_STAGES.indexOf(j.stage) + 1];
+          if (j && nxt) { j.stage = nxt; if (nxt === V2_DONE && !j.done_on) j.done_on = dayISO(0); addActivity("jobs", `${j.job_code} done · sent to ${nxt}`); toast(`${j.job_code} → ${nxt}`); render(); }
+          return true;
+        }
+        if (a === "v2-problem") {
+          const j = db.jobs.find((x) => String(x.id) === act.getAttribute("data-id"));
+          if (!j) return true;
+          openModal(`Problem · ${j.job_code}`, `<div class="field"><label for="v2-prob">What is wrong?</label><textarea id="v2-prob" class="input" rows="3" maxlength="300" placeholder="e.g. Media jammed, colour off, file missing"></textarea></div>
+            <p class="kpi-meta">This goes to the shift notes as urgent, so the supervisor sees it on Today.</p>
+            <div class="modal-footer"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="button" class="btn btn-primary" data-action="v2-problem-go" data-id="${esc(j.id)}">Send</button></div>`);
+          return true;
+        }
+        if (a === "v2-problem-go") {
+          const j = db.jobs.find((x) => String(x.id) === act.getAttribute("data-id")), msg = String((document.getElementById("v2-prob") || {}).value || "").trim();
+          if (!msg) { toast("Write what is wrong first", "error"); return true; }
+          db.handover.unshift({ id: newId(), shift: db.actor.shift, author: db.actor.operator, priority: "Urgent", message: `${j ? j.job_code + ": " : ""}${msg}`, acked: false });
+          addActivity("handover", `Problem on ${j ? j.job_code : "a job"}: ${msg.slice(0, 60)}`); closeModal(); toast("Sent to the shift notes"); render();
+          return true;
+        }
+        if (a === "v2-open-signage") { v2Proj = act.getAttribute("data-project"); v2Floor = "All"; ui.route = "/signage"; setHash(); render(); window.scrollTo({ top: 0 }); return true; }
+        if (a === "v2-proj") { v2Proj = act.getAttribute("data-project"); v2Floor = "All"; render(); return true; }
+        if (a === "v2-open-only") { v2OpenOnly = !v2OpenOnly; render(); return true; }
+        if (a === "v2-copy-client") { v2CopyClient(!!act.getAttribute("data-wait")); return true; }
+        if (a === "v2-import") { if (guardWrite()) v2OpenImport(); return true; }
+        if (a === "v2-import-go") { if (WEB.v2Import) WEB.v2Import(); return true; }
+        if (a === "v2-photo") { const r = v2Row(act.getAttribute("data-id")); if (r) v2PhotoPick(r); return true; }
+        if (a === "v2-snag") {
+          const r = v2Row(act.getAttribute("data-id"));
+          if (!r || !guardWrite()) return true;
+          openModal(`Snag · ${r.location_code}`, `<div class="field"><label for="v2-snag-txt">What needs fixing?</label><textarea id="v2-snag-txt" class="input" rows="3" maxlength="300"></textarea></div>
+            <div class="field" style="margin-top:10px;"><label for="v2-snag-sev">How serious</label><select id="v2-snag-sev" class="select"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+            <div class="modal-footer"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="button" class="btn btn-primary" data-action="v2-snag-go" data-id="${esc(r.id)}">Log snag</button></div>`);
+          return true;
+        }
+        if (a === "v2-snag-go") {
+          const r = v2Row(act.getAttribute("data-id")), issue = String((document.getElementById("v2-snag-txt") || {}).value || "").trim();
+          if (!r || !issue) { toast("Write what needs fixing", "error"); return true; }
+          db.snags.unshift({ id: newId(), project_name: r.project_name, location_code: r.location_code, floor_zone: r.floor_zone || "", issue, severity: (document.getElementById("v2-snag-sev") || {}).value || "Medium", assigned_crew: "", status: "Open", reported_by: db.actor.operator });
+          addActivity("snags", `Snag at ${r.project_name} ${r.location_code}: ${issue.slice(0, 50)}`); closeModal(); toast("Snag logged"); render();
+          return true;
+        }
+        if (a === "v2-signoff") {
+          openModal(`Client sign-off · ${v2Proj}`, `<div class="field"><label for="v2-so-name">Client's name and role</label><input id="v2-so-name" class="input" maxlength="80" autocomplete="off" /></div>
+            <p class="kpi-meta">Marks every sign in this project as signed off today.</p>
+            <div class="modal-footer"><button type="button" class="btn btn-ghost" data-action="close-modal">Cancel</button><button type="button" class="btn btn-primary" data-action="v2-signoff-go">Record sign-off</button></div>`);
+          return true;
+        }
+        if (a === "v2-signoff-go") {
+          const who = String((document.getElementById("v2-so-name") || {}).value || "").trim();
+          if (!who) { toast("Type the client's name", "error"); return true; }
+          (db.schedule || []).filter((r) => r.project_name === v2Proj).forEach((r) => { r.signed_off = dayISO(0); r.signed_by = who; });
+          addActivity("schedule", `${v2Proj}: client sign-off by ${who}`); closeModal(); toast("Sign-off recorded"); render();
+          return true;
+        }
+        return false;
+      };
+      document.addEventListener("change", (e) => {
+        if (e.target.matches && e.target.matches("[data-v2-floor]")) { v2Floor = e.target.value; render(); }
+        else if (e.target.matches && e.target.matches("[data-v2-status]")) {
+          if (!guardWrite()) { render(); return; }
+          const r = v2Row(e.target.getAttribute("data-v2-status"));
+          if (r) { r.status = e.target.value; if (r.status === "Installed" && !r.installed_on) { r.installed_on = dayISO(0); r.installed_by = db.actor.operator; } addActivity("schedule", `${r.location_code} → ${r.status}`); toast(`${r.location_code}: ${r.status}`); render(); }
+        }
+      });
+      modalRoot.addEventListener("click", (e) => { if (e.target.closest('[data-action="close-modal"]')) v2StopScan(); });
+
+      {
+        const baseV = renderView;
+        renderView = function () {
+          v2MarkDone();
+          if (ui.route !== "/overview") v2StopScan();
+          if (ui.route === "/overview" || ui.route === "/my-work" || ui.route === "/signage") {
+            updateChrome();
+            const main = document.getElementById("main-content");
+            main.innerHTML = ui.route === "/overview" ? v2Today() : ui.route === "/my-work" ? v2MyWork() : v2Signage();
+            return;
+          }
+          baseV();
+        };
+      }
       // No Factory Hub page on the website: the menu takes its place, and the phone bar gets the Daily Log instead.
       const hubAt = VALID_ROUTES.indexOf("/factory-hub");
       if (hubAt >= 0) VALID_ROUTES.splice(hubAt, 1);
@@ -4350,11 +4920,11 @@ length_base[28] = 258;
       if (ui.route === "/factory-hub") { ui.route = "/overview"; setHash(); }
       // A short menu: seven entries. Screens that belong together share one entry and switch with tabs at the top.
       const GROUPS = [
-        { label: "Overview", routes: ["/overview"], tabs: [] },
-        { label: "Jobs", routes: ["/jobs", "/machines"], tabs: ["Job Stages", "Machine Plan"] },
+        { label: "Today", routes: ["/overview"], tabs: [] },
+        { label: "Jobs", routes: ["/jobs", "/my-work", "/machines"], tabs: ["Job Stages", "My Work", "Machine Plan"] },
         { label: "Daily Log", routes: ["/tracker"], tabs: [] },
         { label: "Stock", routes: ["/stock"], tabs: [] },
-        { label: "Site", routes: ["/site-ops", "/schedule"], tabs: ["Site & Fixes", "Sign List"] },
+        { label: "Signage", routes: ["/signage", "/site-ops", "/schedule"], tabs: ["Programme", "Site & Fixes", "Approvals"] },
         { label: "Problems", routes: ["/rework", "/incidents"], tabs: ["Rework", "Safety"] },
         { label: "Tools", routes: ["/nesting", "/estimator"], tabs: ["Cut Planner", "Price Calculator"] },
       ];
