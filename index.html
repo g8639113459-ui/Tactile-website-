@@ -77,6 +77,10 @@
     .brand-wordmark { font-weight: 800; font-size: 14px; letter-spacing: 0.16em; line-height: 1; }
     .brand-sub { margin-top: 4px; font-size: 12px; font-weight: 500; color: var(--text-muted); line-height: 1; }
     .nav-badge[hidden] { display: none; }
+    .nav-more > summary { cursor: pointer; list-style: none; user-select: none; }
+    .nav-more > summary::-webkit-details-marker { display: none; }
+    .nav-more > summary::after { content: " +"; }
+    .nav-more[open] > summary::after { content: " −"; }
     .brand-logo { display: block; height: 34px; width: auto; }
     .brand-logo-lg { height: 58px; }
     .brand-block { flex-direction: column; align-items: flex-start; gap: 6px; }
@@ -3468,6 +3472,27 @@
         dockHub.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6v3H9z"></path><path d="M9 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-3"></path><path d="M9 12h6M9 16h4"></path></svg><span>Log</span>';
       }
       if (ui.route === "/factory-hub") { ui.route = "/overview"; setHash(); }
+      // A short menu: the six daily screens, then everything else folded under "More".
+      const scroll = document.querySelector(".sidebar-scroll");
+      const DAILY = ["/overview", "/jobs", "/machines", "/tracker", "/stock", "/site-ops"], MORE = ["/schedule", "/nesting", "/estimator", "/rework", "/incidents"];
+      const pick = (r) => scroll && scroll.querySelector('.nav-link[data-route="' + r + '"]');
+      if (scroll && DAILY.concat(MORE).every(pick)) {
+        const daily = DAILY.map(pick), more = MORE.map(pick);
+        scroll.textContent = "";
+        const g = document.createElement("div");
+        g.className = "nav-group";
+        daily.forEach((a) => g.appendChild(a));
+        const det = document.createElement("details");
+        det.className = "nav-group nav-more";
+        det.innerHTML = '<summary class="nav-group-label">More</summary>';
+        more.forEach((a) => det.appendChild(a));
+        scroll.appendChild(g); scroll.appendChild(det);
+        const baseChrome = updateChrome;
+        updateChrome = function () {
+          baseChrome();
+          if (!det.open && (MORE.includes(ui.route) || [...det.querySelectorAll(".nav-badge")].some((b) => !b.hidden))) det.open = true;
+        };
+      }
       const later = () => { if (teamIsTyping()) team.needsRender = true; else softRender(); };
       WEB.onNet = () => { teamLabel(); later(); };
       WEB.onOwner = (v) => { role.canEdit = !!v; later(); };
