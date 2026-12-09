@@ -1,1 +1,2 @@
 qr.js: QR Code Generator for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT licence (https://github.com/kazuhikoarase/qrcode-generator).
+tiny-inflate 1.0.3 (inside index.html and data-service/Code.gs): Copyright (c) 2015-present Devon Govett, MIT licence (https://github.com/foliojs/tiny-inflate).
