@@ -41,6 +41,7 @@ function doPost(e) {
     else if (req.a === "art") res = art_(req);
     else if (req.a === "upload") res = upload_(req);
     else if (req.a === "pics") res = pics_(req);
+    else if (req.a === "pic") res = savePic_(req);
     else return out_({ ok: false, code: "invalid_argument", message: "Unknown request." });
     res.owner = owner;
     if (res.ok) res.t = meta_(false).team;
@@ -363,6 +364,7 @@ const READ_MAX = 45 * 1024 * 1024;        // larger files are listed but not rea
 const FOLDER_MAX = 60;                    // files read from one folder link
 const PIC_MAX = 12;                       // pictures in one request
 const PIC_BYTES = 70000;                  // largest picture passed on; it must also fit one cache entry
+const BIG_PIC = 4 * 1024 * 1024;          // Drive's own picture can be large: one is passed to a device, which sends back a small one
 const PREVIEWS = "_previews";             // small pictures made by the uploading phone or PC, inside Production Files
 const UPLOAD_MAX = 48 * 1024 * 1024;      // base64 characters in one upload (a file of about 36 MB)
 
@@ -390,7 +392,13 @@ function zinflate_(u) {
 function measure_(file, pic) {
   const out = { id: file.getId(), name: file.getName(), mime: file.getMimeType(), url: file.getUrl(), bytes: file.getSize(), pages: [] };
   if (!/pdf|image\/(jpeg|png)/i.test(out.mime) && !/\.(pdf|jpe?g|png)$/i.test(out.name)) { out.note = "Only PDF, JPEG and PNG files are read."; return out; }
-  if (pic) { try { const d = dataUrl_(file.getThumbnail()); if (d) out.pic = d; } catch (err) { /* no picture yet */ } }
+  if (pic) {                                // pic: { big: how many large pictures may still go in this answer }
+    try {
+      const t = file.getThumbnail(), d = picData_(t ? t.getBytes() : null, PIC_BYTES);
+      if (d) out.pic = d;
+      else if (pic.big > 0) { const b = picData_(t ? t.getBytes() : null, BIG_PIC); if (b) { pic.big--; out.bigpic = b; } }
+    } catch (err) { /* no picture yet */ }
+  }
   if (out.bytes > READ_MAX) { out.note = "Over 45 MB: too large to read here. Type the size in."; return out; }
   try {
     const r = ART.read(file.getBlob().getDataAsString("ISO-8859-1"), zinflate_);
@@ -409,18 +417,18 @@ function art_(req) {
   const start = Date.now();
   try {
     if (id.folder) {
-      const folder = DriveApp.getFolderById(id.folder), it = folder.getFiles(), files = [];
+      const folder = DriveApp.getFolderById(id.folder), it = folder.getFiles(), files = [], pic = { big: 1 };
       let more = false;
       while (it.hasNext()) {
         const f = it.next();
         if (!/pdf|image\/(jpeg|png)/i.test(f.getMimeType())) continue;
         if (files.length >= FOLDER_MAX || Date.now() - start > 240000) { more = true; break; }
-        files.push(measure_(f, files.length < 8));
+        files.push(measure_(f, files.length < 8 ? pic : null));
       }
       files.sort(function (a, b) { return a.name < b.name ? -1 : a.name > b.name ? 1 : 0; });
       return { ok: true, folder: folder.getName(), files: files, more: more };
     }
-    return { ok: true, files: [measure_(DriveApp.getFileById(id.file), true)] };
+    return { ok: true, files: [measure_(DriveApp.getFileById(id.file), { big: 1 })] };
   } catch (err) {
     return { ok: false, code: "not_found", message: "This Drive link cannot be opened. It must be in, or shared with, the factory's Google account." };
   }
@@ -489,14 +497,13 @@ function picMime_(b) {
   return "";
 }
 
-/** A small JPEG or PNG as a data: address, or null. */
-function dataUrl_(blob) {
-  if (!blob) return null;
-  const bytes = blob.getBytes();
-  if (!bytes || !bytes.length || bytes.length > PIC_BYTES) return null;
+/** JPEG or PNG bytes of at most max bytes as a data: address, or null. */
+function picData_(bytes, max) {
+  if (!bytes || !bytes.length || bytes.length > max) return null;
   const mime = picMime_(bytes);
   return mime ? "data:" + mime + ";base64," + Utilities.base64Encode(bytes) : null;
 }
+function dataUrl_(blob) { return blob ? picData_(blob.getBytes(), PIC_BYTES) : null; }
 
 /** True when a job, sign or other entry of the factory's data names this Drive file. */
 function attached_(id) {
@@ -505,32 +512,66 @@ function attached_(id) {
 
 /**
  * Small pictures of artwork, by Drive file id, so the artwork shows on every screen without anyone signing in to Drive.
- * Only for PDF, JPEG and PNG files that the factory's data names. The picture is the one the uploading device made,
- * else Drive's own thumbnail of the file.
+ * Only for PDF, JPEG and PNG files that the factory's data names. The picture is the small one a device made,
+ * else Drive's own picture of the file. Drive's picture is often large: then one per request goes out under "big",
+ * the device makes a small one from it and sends it back (savePic_), and the rest are named under "later".
  */
 function pics_(req) {
   const ids = Array.isArray(req.ids) ? req.ids.slice(0, PIC_MAX) : [], pics = {}, cache = CacheService.getScriptCache();
   let box;                                  // looked up once, and only when a picture is not in the cache
+  let bigLeft = 1;
+  const big = {}, later = [];
   for (let i = 0; i < ids.length; i++) {
     const id = ids[i];
     if (typeof id !== "string" || !/^[A-Za-z0-9_-]{20,80}$/.test(id)) continue;
     const hit = cache.get("pic:" + id);
     if (hit) { pics[id] = hit === "-" ? null : hit; continue; }
-    let data = null;
+    let data = null, held = false;
     try {
       if (attached_(id)) {
         if (box === undefined) box = previews_(false);
         if (box) { const own = box.getFilesByName(id + ".jpg"); if (own.hasNext()) data = dataUrl_(own.next().getBlob()); }
         if (!data) {
           const file = DriveApp.getFileById(id);
-          if (/pdf|image\/(jpeg|png)/i.test(file.getMimeType())) data = dataUrl_(file.getThumbnail());
+          if (/pdf|image\/(jpeg|png)/i.test(file.getMimeType())) {
+            const t = file.getThumbnail(), bytes = t ? t.getBytes() : null;
+            data = picData_(bytes, PIC_BYTES);
+            if (!data && bytes && bytes.length <= BIG_PIC && picMime_(bytes)) {
+              held = true;
+              if (bigLeft > 0) { bigLeft--; big[id] = picData_(bytes, BIG_PIC); } else later.push(id);
+            }
+          }
         }
       }
-    } catch (err) { data = null; }
+    } catch (err) { data = null; held = false; }
+    if (held) continue;                     // not a miss: a small picture is on its way
     pics[id] = data;
     try { cache.put("pic:" + id, data || "-", data ? CACHE_SECS : 120); } catch (err) { /* read again next time */ }
   }
-  return { ok: true, pics: pics };
+  const out = { ok: true, pics: pics };
+  if (bigLeft < 1) out.big = big;
+  if (later.length) out.later = later;
+  return out;
+}
+
+/** Keep the small picture a device made from Drive's large one. Only for a file the factory's data names; the first one stays. */
+function savePic_(req) {
+  const id = String(req.id || ""), thumb = String(req.thumb || "");
+  const no = { ok: false, code: "invalid_argument", message: "The picture could not be saved." };
+  if (!/^[A-Za-z0-9_-]{20,80}$/.test(id) || !thumb || thumb.length > 96000) return no;
+  let tb;
+  try { tb = Utilities.base64Decode(thumb); } catch (err) { return no; }
+  if (tb.length > PIC_BYTES || picMime_(tb) !== "image/jpeg") return no;
+  try { if (!attached_(id)) throw new Error("not named"); DriveApp.getFileById(id); } catch (err) { return { ok: false, code: "not_found", message: "No job names this file." }; }
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) return { ok: false, code: "unavailable", message: "The data service is busy. Trying again." };
+  let kept;
+  try {
+    const box = previews_(true), have = box.getFilesByName(id + ".jpg");
+    kept = have.hasNext() ? have.next() : box.createFile(Utilities.newBlob(tb, "image/jpeg", id + ".jpg"));
+  } finally { lock.releaseLock(); }
+  try { const d = dataUrl_(kept.getBlob()); if (d) CacheService.getScriptCache().put("pic:" + id, d, CACHE_SECS); } catch (err) { /* read from the folder next time */ }
+  return { ok: true };
 }
 
 /* ---------------- Artwork size reader (see artsize.js) ---------------- */

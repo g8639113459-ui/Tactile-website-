@@ -4361,13 +4361,20 @@ length_base[28] = 258;
             const batch = picAsk.splice(0, 8);
             let res = null;
             try { if (WEB.team && !WEB.offline && WEB.call) res = await WEB.call({ a: "pics", ids: batch.map((b) => b.id) }, 60000); } catch (_) { res = null; }
-            batch.forEach((b) => {
-              const d = res && res.ok && res.pics ? res.pics[b.id] : null;
+            const pics = res && res.ok && res.pics ? res.pics : {}, big = res && res.ok && res.big ? res.big : {}, later = res && res.ok && Array.isArray(res.later) ? res.later : [];
+            for (let i = 0; i < batch.length; i++) {
+              const b = batch[i];
               let url = null;
-              if (picOk(d)) { url = picToUrl(b.id, d); if (url) picWrite(b.id, d); }
+              if (picOk(pics[b.id])) { url = picToUrl(b.id, pics[b.id]); if (url) picWrite(b.id, pics[b.id]); }
+              else if (typeof big[b.id] === "string") {
+                // Drive's own picture is large: make the small one here, and hand it back so the next device gets it at once.
+                const small = await picShrink(big[b.id]);
+                url = small ? picToUrl(b.id, small) : null;
+                if (url) { picWrite(b.id, small); try { Promise.resolve(WEB.call({ a: "pic", id: b.id, thumb: small.split(",")[1] }, 60000)).catch(() => {}); } catch (_) {} }
+              } else if (later.includes(b.id) && (b.tries = (b.tries || 0) + 1) <= 12) { picAsk.push(b); continue; }   // one large picture per request
               if (!url) picMiss.set(b.id, Date.now());
               b.res(url);
-            });
+            }
           }
         } finally { picBusy = false; }
       }
@@ -4409,6 +4416,16 @@ length_base[28] = 258;
           }
         } catch (_) {}
         return null;
+      }
+
+      /** A small JPEG from a large picture the data service passed on (a data: address of up to about 4 MB). */
+      async function picShrink(big) {
+        try {
+          if (typeof big !== "string" || big.length > 6200000 || !/^data:image\/(jpeg|png);base64,/.test(big.slice(0, 40))) return null;
+          const mime = big.slice(5, big.indexOf(";")), bin = atob(big.slice(big.indexOf(",") + 1)), bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return await picMake(new Blob([bytes], { type: mime }));
+        } catch (_) { return null; }
       }
 
       // ---- in the page ----
@@ -4667,7 +4684,11 @@ length_base[28] = 258;
           const res = await WEB.call({ a: "art", link }, 300000);
           if (!res.ok) return toast(res.message || "The link could not be read", "error");
           if (!res.files.length) return toast("No PDF, JPEG or PNG files found there", "error");
-          res.files.forEach((f) => artState.items.push({ name: f.name, url: f.url, id: f.id, pages: f.pages || [], scale: 1, qty: 1, note: f.note || "", thumb: picOk(f.pic) ? f.pic : "" }));
+          res.files.forEach((f) => {
+            const it = { name: f.name, url: f.url, id: f.id, pages: f.pages || [], scale: 1, qty: 1, note: f.note || "", thumb: picOk(f.pic) ? f.pic : "" };
+            artState.items.push(it);
+            if (!it.thumb && typeof f.bigpic === "string") picShrink(f.bigpic).then((d) => { if (d && artState && artState.items.includes(it)) { it.thumb = d; artList(); } });
+          });
           if (res.more) toast("Only the first 60 files in the folder were read", "error");
           if (el) el.value = "";
           artList();
